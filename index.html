@@ -1,234 +1,1169 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#10152b">
-<title>Fall Guys Rounds Lab</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="./index.png">
+<link rel="apple-touch-icon" href="./index.png">
+<title>HTML Library</title>
 <style>
-:root{--bg:#10152b;--panel:#1a2140;--panel2:#232d52;--line:#3c4a78;--text:#f5f7ff;--muted:#aab5d5;--pink:#ff4f9a;--cyan:#42d9ee;--yellow:#ffe16b;--green:#5be0a0;--red:#ff6479}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;color:white;background:var(--panel2);font-weight:800;cursor:pointer;box-shadow:0 3px 0 #11182e;transition:transform .08s,filter .12s}button:active{transform:translateY(2px);box-shadow:0 1px 0 #11182e}button.primary{background:linear-gradient(135deg,#ff4f9a,#8c62ff)}button.good{background:linear-gradient(135deg,#20b98b,#3db8d9)}button.warn{background:#a83c5c}button.ghost{background:#303a61}button.small{padding:7px 10px;font-size:12px;border-radius:9px}button:disabled{opacity:.4;cursor:not-allowed}input,select{background:#111a35;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px;min-width:0}input[type=number]{width:100%}label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}#app{width:100%;height:100%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#28345f 0,#151b36 48%,#0c1022 100%)}
-.screen{position:absolute;inset:0;display:none}.screen.active{display:flex}.menu{align-items:center;justify-content:center;flex-direction:column;gap:22px;padding:24px}.logo{font-size:clamp(32px,7vw,76px);font-weight:1000;letter-spacing:-2px;text-align:center;text-shadow:0 6px 0 #080d20,0 0 24px #7d7cff66;line-height:1}.logo span{color:var(--yellow)}.subtitle{color:#b8c3e7;letter-spacing:3px;font-size:12px;font-weight:800}.menuButtons{display:flex;flex-direction:column;gap:13px;width:min(330px,85vw)}.menuButtons button{font-size:23px;padding:17px}.menuFooter{position:absolute;bottom:14px;color:#7f8bad;font-size:11px;text-align:center;max-width:90vw;line-height:1.5}
-#gameScreen{background:#11172c;flex-direction:column}#gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.hudTop{position:absolute;left:12px;right:12px;top:env(safe-area-inset-top,8px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}.hudCard{background:#10182bdc;border:1px solid #ffffff24;backdrop-filter:blur(9px);border-radius:13px;padding:8px 12px;box-shadow:0 5px 18px #0004;pointer-events:auto}.hudTitle{font-size:12px;font-weight:900;color:#b7c6ed}.hudValue{font-size:18px;font-weight:1000}.hudRight{display:flex;gap:7px;align-items:flex-start}.hudRight button{pointer-events:auto}.hudBottom{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;pointer-events:none}.hint{background:#10182bbd;border:1px solid #ffffff1d;border-radius:999px;padding:7px 13px;font-size:11px;color:#d6def6;backdrop-filter:blur(8px)}
-#touchHud{position:absolute;inset:0;pointer-events:none;display:none}.joyBase{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;border:2px solid #ffffff5a;background:#10182b77;backdrop-filter:blur(4px);pointer-events:auto;touch-action:none}.joyKnob{position:absolute;width:58px;height:58px;left:40px;top:40px;border-radius:50%;background:linear-gradient(145deg,#ffffffd9,#92a7d5aa);border:2px solid #fff;box-shadow:0 5px 16px #0007}.touchAction{position:absolute;right:max(22px,env(safe-area-inset-right));width:82px;height:82px;border-radius:50%;border:3px solid #ffffffb0;display:grid;place-items:center;font-size:13px;font-weight:1000;letter-spacing:.5px;pointer-events:auto;touch-action:none;box-shadow:0 5px 16px #0006;text-shadow:0 2px 3px #0009}.touchAction.dive{top:39%;background:linear-gradient(145deg,#ffb13d,#ed5c73)}.touchAction.jump{top:76%;background:linear-gradient(145deg,#3bd6e8,#436bfa)}
-.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#080d20a8;backdrop-filter:blur(7px);padding:20px;z-index:10}.overlay.show{display:flex}.dialog{width:min(470px,94vw);background:linear-gradient(145deg,#222d50,#151d39);border:1px solid #6475a7;border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 8px;font-size:30px}.dialog p{color:#bdc9e8;line-height:1.6;margin:6px 0 17px}.dialog .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#editorScreen{flex-direction:column;background:#11172d}.editorTop{height:auto;min-height:56px;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#1a2342;border-bottom:1px solid #3b4977;z-index:2;flex-wrap:wrap}.editorTop strong{font-size:17px;margin-right:8px}.editorTop .grow{flex:1}.editorBody{display:flex;flex:1;min-height:0}.toolPanel{width:220px;max-width:38vw;background:#171f3b;border-right:1px solid #39466f;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}.toolGroup{background:#202a4d;border:1px solid #3b4974;border-radius:12px;padding:9px}.toolGroup h3{font-size:12px;color:#b8c6e8;margin:0 0 8px}.toolGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.toolGrid button{font-size:11px;padding:9px 5px;min-height:43px;line-height:1.2}.toolGrid button.activeTool{outline:2px solid var(--yellow);background:#46557f}.propGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.propGrid label{font-size:10px}.editorMain{flex:1;min-width:0;position:relative;overflow:hidden}.editorMain canvas{width:100%;height:100%;display:block;touch-action:none}.editorStatus{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.editorStatus span{background:#10182bdc;border:1px solid #ffffff2b;padding:6px 9px;border-radius:8px;font-size:11px;color:#d3def7}.editorSide{width:235px;max-width:34vw;background:#171f3b;border-left:1px solid #39466f;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:9px}.editorSide h3{margin:0;font-size:14px}.editorSide .fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.editorSide .fieldGrid label.full{grid-column:1/-1}.selectedName{font-size:12px;color:var(--yellow);font-weight:900}.objectList{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:4px}.objectRow{font-size:11px;text-align:left;padding:7px 9px;border-radius:8px;background:#202a4d}.objectRow.selected{background:#445680;outline:1px solid var(--yellow)}.editorBottom{display:flex;gap:7px;flex-wrap:wrap}.mobileEditorHint{display:none}
-@media(max-width:760px){.toolPanel{width:124px;max-width:34vw;padding:6px}.toolGroup{padding:6px}.toolGrid{grid-template-columns:1fr}.toolGrid button{min-height:34px;padding:6px 3px;font-size:10px}.editorSide{width:160px;max-width:42vw;padding:7px}.editorTop{gap:5px}.editorTop strong{font-size:14px}.editorTop button{padding:7px 8px;font-size:11px}.editorSide .fieldGrid{grid-template-columns:1fr 1fr;gap:5px}.editorSide input,.editorSide select{padding:6px;font-size:11px}.editorSide label{font-size:10px}.objectList{max-height:120px}.mobileEditorHint{display:block}.hudCard{padding:6px 9px}.hudValue{font-size:15px}.hint{font-size:10px}.joyBase{width:128px;height:128px}.joyKnob{left:35px;top:35px;width:54px;height:54px}.touchAction{width:70px;height:70px;font-size:11px}}
-@media(max-width:430px){.toolPanel{width:106px}.editorSide{width:142px}.editorTop .wideLabel{display:none}.logo{font-size:36px}.menuButtons button{font-size:20px}}
-.hidden{display:none!important}
+:root{color-scheme:dark;--bg:#0b0d13;--panel:#141823;--panel2:#1b2130;--line:#2b3446;--text:#f3f5fb;--muted:#9aa5b8;--accent:#8b9cff;--accent2:#6de0c0;--danger:#ff7888;--shadow:0 18px 55px #0007}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:linear-gradient(135deg,#54e5e7 0%,#08a9f5 22%,#0876f5 48%,#2444ed 72%,#9639ed 100%);background-attachment:fixed;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}.app{width:min(1100px,100% - 32px);margin:0 auto;padding:28px 0 46px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;flex:none;display:block;object-fit:cover;border-radius:14px;box-shadow:0 8px 24px #082f9b55}.brand h1{font-size:20px;letter-spacing:.2px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.local-pill{border:1px solid #356c61;background:#142b28;color:#92ecd4;padding:8px 11px;border-radius:99px;font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#67e2bd;box-shadow:0 0 10px #67e2bd}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-bottom:18px}.panel{background:linear-gradient(155deg,#101a31eF,#101629eF);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);border:1px solid #ffffff30;border-radius:20px;box-shadow:0 18px 55px #062a7655}.drop-panel{padding:22px}.section-title{font-size:15px;font-weight:750;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);line-height:1.65;margin:0}.dropzone{margin-top:16px;min-height:176px;border:1.5px dashed #56627e;border-radius:16px;background:#171e2b;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;transition:.18s}.dropzone.drag{border-color:var(--accent2);background:#182b2b;transform:scale(1.01)}.upload-icon{width:48px;height:48px;border-radius:15px;background:#29324a;color:#b9c5ff;display:grid;place-items:center;font-size:24px;margin-bottom:10px}.dropzone strong{font-size:14px}.dropzone span{font-size:12px;color:var(--muted);margin-top:5px}.primary,.secondary,.danger-btn{border:0;border-radius:11px;padding:10px 15px;font-weight:700;font-size:13px;transition:transform .15s,filter .15s}.primary{background:linear-gradient(135deg,#a2adff,#7789f5);color:#12172a;margin-top:13px}.secondary{background:#283248;color:#e4e9ff;border:1px solid #3a4762}.danger-btn{background:#3a202a;color:#ffabb5;border:1px solid #683441}.primary:hover,.secondary:hover,.danger-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.primary:disabled,.secondary:disabled{opacity:.45;cursor:not-allowed;transform:none}.privacy{padding:22px;display:flex;flex-direction:column;gap:12px}.privacy-head{display:flex;align-items:center;gap:10px}.shield{width:36px;height:36px;border-radius:12px;background:#15352e;color:#8ae6c8;display:grid;place-items:center;font-size:18px}.privacy h2{font-size:15px;margin:0}.privacy-list{display:grid;gap:9px}.privacy-item{display:flex;gap:9px;font-size:12px;line-height:1.55;color:#c5ccda}.check{color:#7ee0be;font-weight:900}.privacy-note{font-size:11px;line-height:1.6;color:#9eabc0;border-top:1px solid var(--line);padding-top:10px;margin:0}.library{padding:21px;margin-top:18px}.library-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.library-head h2{font-size:16px;margin:0}.count{font-size:11px;color:var(--muted);background:#242c3c;border:1px solid #354057;border-radius:99px;padding:5px 9px}.empty{border:1px dashed #364158;border-radius:14px;padding:26px 16px;text-align:center;color:var(--muted);font-size:13px}.empty .big{font-size:28px;margin-bottom:7px}.project-list{display:grid;gap:10px}.project{display:flex;align-items:center;gap:13px;padding:13px;border-radius:14px;background:#171e2b;border:1px solid #2e394e;min-width:0}.file-icon{width:42px;height:42px;border-radius:12px;background:#27334a;display:grid;place-items:center;color:#c0ccff;font-size:12px;font-weight:800;flex:none}.project-info{min-width:0;flex:1}.project-name-btn{display:inline-block;max-width:100%;padding:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:750;text-align:left;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#68758f;text-decoration-thickness:1px;text-underline-offset:4px;cursor:text}.project-name-btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}.rename-input{width:min(100%,340px);padding:7px 9px;border:1px solid var(--accent);border-radius:8px;background:#0e1420;color:var(--text);font:inherit;font-size:14px;outline:none}.project-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}.project-actions{display:flex;gap:7px;flex:none;position:relative;align-items:center}.project-actions>button{padding:8px 11px;font-size:12px;white-space:nowrap}.more-menu{position:absolute;z-index:30;right:0;top:calc(100% + 9px);width:190px;padding:6px;border:1px solid #3a4762;border-radius:13px;background:#171e2b;box-shadow:0 14px 35px #0009;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.98);transform-origin:top right;transition:opacity .17s ease,transform .17s ease,visibility .17s}.more-menu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}.more-menu.up{top:auto;bottom:calc(100% + 9px);transform:translateY(7px) scale(.98);transform-origin:bottom right}.more-menu.up.open{transform:translateY(0) scale(1)}.menu-item{display:block;width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:#e7ebf7;text-align:left;font-size:12px;font-weight:650}.menu-item:hover,.menu-item:focus-visible{background:#29334a;outline:none}.menu-item.danger{color:#ffabb5}.project-list{overflow:visible}.status{min-height:20px;margin:12px 2px 0;font-size:12px;color:var(--muted)}.status.error{color:#ff9eaa}.status.success{color:#81e5c2}.foot{font-size:11px;color:#768299;text-align:center;margin:20px 0 0;line-height:1.6}.hidden{display:none!important}
+/* fullscreen runner */
+#runner{display:none;position:fixed;inset:0;z-index:9999;background:#000}#runner.active{display:block}#runner:fullscreen{width:100vw;height:100vh;background:#000}#runnerFrame{display:block;width:100%;height:100%;border:0;background:#fff}#runnerLoading{position:absolute;inset:0;display:grid;place-items:center;color:white;background:#0b0d13;font-size:14px;pointer-events:none}#runnerLoading.off{display:none}
+
+/* backup controls + privacy dialog */
+.hero{grid-template-columns:1fr}
+.local-pill{font:inherit;cursor:pointer;transition:filter .15s,transform .15s}.local-pill:hover{filter:brightness(1.12);transform:translateY(-1px)}.local-pill span{font-size:13px;opacity:.8}
+.library-head{align-items:flex-start;flex-wrap:wrap}.library-title{display:flex;align-items:center;gap:10px;min-height:38px}.library-tools{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}.library-tools button{margin:0;padding:9px 11px;font-size:11px}
+.modal-backdrop[hidden]{display:none!important}.modal-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:#050811bb;backdrop-filter:blur(7px);opacity:0;transition:opacity .2s ease}.modal-backdrop:not([hidden]){opacity:1}.privacy-modal{width:min(100%,460px);max-height:min(86vh,680px);overflow:auto;border:1px solid #3b4760;border-radius:20px;background:linear-gradient(155deg,#1b2333,#111722);box-shadow:0 24px 80px #000b;padding:20px;transform:translateY(10px) scale(.985);animation:modalIn .22s ease forwards}@keyframes modalIn{to{transform:translateY(0) scale(1)}}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.modal-head h2{font-size:17px;margin:0}.modal-close{width:34px;height:34px;border:1px solid #3a4762;border-radius:10px;background:#242e42;color:#eaf0ff;font-size:22px;line-height:1}.modal-content{display:grid;gap:13px;margin-top:16px}.modal-lead{font-size:13px;line-height:1.7;margin:0;color:#dce4f5}.modal-check{color:#7ee0be;font-weight:900;margin-right:5px}.modal-point{display:grid;gap:3px;padding:11px 12px;border:1px solid #2e394f;border-radius:12px;background:#171f2d}.modal-point b{font-size:12px;color:#b9c7ff}.modal-point span{font-size:12px;line-height:1.6;color:#c3ccdc}.modal-warning{font-size:11px;line-height:1.7;color:#a2aec2;margin:0;border-top:1px solid #2e394f;padding-top:12px}.modal-ok{width:100%;margin-top:16px}
+@media(max-width:760px){.library-head{align-items:stretch}.library-tools{justify-content:flex-start}.library-tools button{flex:1 1 calc(50% - 7px)}.library-title{justify-content:space-between}.privacy-modal{padding:17px}}
+
+@media(max-width:760px){.app{width:min(100% - 22px,620px);padding-top:17px}.hero{grid-template-columns:1fr}.privacy{padding:17px}.drop-panel,.library{padding:17px}.top{margin-bottom:18px}.brand h1{font-size:18px}.logo{width:44px;height:44px}.local-pill{font-size:10px;padding:7px 9px}.project{align-items:flex-start}.project-actions{flex-direction:row}.project-actions>button{min-width:0;padding:8px 10px}.more-menu{width:178px}.dropzone{min-height:160px}}
 </style>
 </head>
 <body>
-<div id="app">
-  <section id="homeScreen" class="screen menu active">
-    <div class="logo">FALL <span>GUYS</span></div><div class="subtitle">ROUNDS LAB · HTML EDITION</div>
-    <div class="menuButtons"><button class="primary" id="goPlay">プレイ</button><button class="good" id="goEditor">エディタ</button></div>
-    <div class="menuFooter">自作ラウンド対応 · .fgr 形式 · 32 BEANS<br>このゲームはファンメイドの非公式作品です</div>
-  </section>
-  <section id="gameScreen" class="screen">
-    <canvas id="gameCanvas"></canvas>
-    <div class="hudTop">
-      <div class="hudCard"><div class="hudTitle" id="roundTitle">予選 1 / 3</div><div class="hudValue" id="roundName">ROUND</div></div>
-      <div class="hudRight"><div class="hudCard"><div class="hudTitle">残り / TIME</div><div class="hudValue" id="remaining">32</div></div><button id="gameExit" class="small ghost">MENU</button></div>
+<main class="app" id="app">
+  <header class="top">
+    <div class="brand"><img class="logo" src="./index.png" alt="HTML Library アイコン"><div><h1>HTML Library</h1><p>ローカルHTMLランチャー</p></div></div>
+    <button class="local-pill" id="privacyInfoBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><i class="dot"></i> この端末だけに保存 <span aria-hidden="true">ⓘ</span></button>
+  </header>
+
+  <section class="hero">
+    <div class="panel drop-panel">
+      <h2 class="section-title">ファイルをライブラリに追加</h2>
+      <p class="sub">HTMLファイル、または <b>index.html</b> を含むZIPを選択してね。画像・CSS・JSも使う場合はZIPにまとめてね。</p>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="HTMLまたはZIPを選択">
+        <div class="upload-icon">⇧</div>
+        <strong>ここにドラッグ＆ドロップ</strong>
+        <span>または下のボタンからファイルを選択</span>
+        <button class="primary" id="pickBtn" type="button">ファイルを選択</button>
+        <input id="fileInput" type="file" accept=".html,.htm,.zip,text/html,application/zip,application/x-zip-compressed" hidden>
+      </div>
+      <div class="status" id="status" aria-live="polite">対応形式：.html / .htm / .zip</div>
     </div>
-    <div class="hudBottom"><div class="hint" id="gameHint">WASD / Space / Ctrl · マウスドラッグでカメラ</div></div>
-    <div id="touchHud"><div id="joyBase" class="joyBase"><div id="joyKnob" class="joyKnob"></div></div><div id="diveBtn" class="touchAction dive">DIVE</div><div id="jumpBtn" class="touchAction jump">JUMP</div></div>
-    <div id="gameOverlay" class="overlay"><div class="dialog"><h2 id="overlayTitle">ROUND</h2><p id="overlayText">説明</p><div class="actions"><button id="overlayPrimary" class="primary">つづける</button><button id="overlaySecondary" class="ghost">メニュー</button></div></div></div>
+
   </section>
-  <section id="editorScreen" class="screen">
-    <header class="editorTop"><strong>ROUND EDITOR</strong><label class="wideLabel">ステージ<select id="stageSelect"></select></label><button class="small" id="newStage">＋ 新規</button><button class="small" id="importBtn">.fgr読込</button><button class="small" id="exportOne">このステージを書出</button><button class="small" id="exportAll">全ステージを書出</button><span class="grow"></span><button class="small ghost" id="editorHome">MENU</button></header>
-    <div class="editorBody">
-      <aside class="toolPanel">
-        <div class="toolGroup"><h3>オブジェクト追加</h3><div class="toolGrid" id="toolGrid"></div></div>
-        <div class="toolGroup"><h3>編集</h3><div class="toolGrid"><button id="duplicateObj">複製</button><button id="deleteObj" class="warn">削除</button><button id="rotateObj">⟳ 回転</button><button id="resetView">全体表示</button></div></div>
-        <div class="toolGroup"><h3>テスト</h3><label style="flex-direction:row;align-items:center"><input id="testBots" type="checkbox" style="width:auto"> Botも参加</label><button id="testPlay" class="good" style="width:100%;margin-top:7px">▶ テストプレイ</button><p class="mobileEditorHint" style="font-size:10px;color:#aab5d5">キャンバスをタップして選択・配置。選択物をドラッグで移動。</p></div>
-      </aside>
-      <main class="editorMain"><canvas id="editorCanvas"></canvas><div class="editorStatus"><span id="editorStatusLeft">選択: なし</span><span id="editorStatusRight">ドラッグで移動 · タップで選択</span></div></main>
-      <aside class="editorSide">
-        <div><h3>ラウンド設定</h3></div>
-        <label>ステージ名<input id="stageName" maxlength="40" value="New Round"></label>
-        <div class="fieldGrid"><label>分類<select id="stagePhase"><option value="qualifier">予選</option><option value="final">ファイナル</option></select></label><label>種類<select id="stageMode"><option value="race">レース</option><option value="survival">サバイバル</option></select></label></div>
-        <div class="fieldGrid"><label>制限時間 (秒)<input id="stageTime" type="number" min="15" max="600" value="100"></label><label>通過上限<input id="stageQualify" type="number" min="1" max="32" value="32"></label></div>
-        <div class="toolGroup"><h3>選択中のオブジェクト</h3><div class="selectedName" id="selectedName">未選択</div><div class="fieldGrid" style="margin-top:8px">
-          <label>X<input id="objX" type="number" step="0.5"></label><label>Y<input id="objY" type="number" step="0.5"></label>
-          <label>幅<input id="objW" type="number" min="0.5" step="0.5"></label><label>奥行<input id="objD" type="number" min="0.5" step="0.5"></label>
-          <label>高さ(Z)<input id="objZ" type="number" step="0.25"></label><label>厚み<input id="objH" type="number" min="0.1" step="0.25"></label>
-          <label>角度<input id="objRot" type="number" step="5"></label><label>速度<input id="objSpeed" type="number" step="0.1"></label><label>振幅<input id="objAmplitude" type="number" step="0.5"></label>
-        </div><div class="editorBottom" style="margin-top:8px"><button id="applyProps" class="small primary">適用</button><button id="moveStart" class="small">スタートに設定</button><button id="moveGoal" class="small">ゴールに設定</button></div></div>
-        <div><h3>オブジェクト一覧</h3><div id="objectList" class="objectList"></div></div>
-        <div class="toolGroup"><h3>.fgrについて</h3><p style="font-size:10px;color:#aab5d5;line-height:1.5;margin:0">書き出した .fgr をこのチャットに添付すれば、ステージ構造を読み取ってラウンド候補に追加できる形式。書き出しはJSONベース。</p></div>
-      </aside>
+
+  <section class="panel library">
+    <div class="library-head">
+      <div class="library-title"><h2>マイライブラリ</h2><span class="count" id="count">0 件</span></div>
+      <div class="library-tools">
+        <button class="secondary" id="exportBackupBtn" type="button">バックアップを書き出す</button>
+        <button class="secondary" id="importBackupBtn" type="button">バックアップを追加</button>
+        <button class="danger-btn" id="clearLibraryBtn" type="button">すべて削除</button>
+        <input id="backupInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+      </div>
     </div>
+    <div class="empty" id="empty"><div class="big">▱</div>まだファイルがないよ。HTMLかZIPを追加してみてね。</div>
+    <div class="project-list" id="projectList"></div>
   </section>
-  <input id="fgrInput" type="file" accept=".fgr,.json,application/json" class="hidden">
+  <p class="foot">データはこのブラウザ内に保存されるよ。バックアップZIPにはHTML・関連ファイル・各サイトの保存データが含まれるよ。</p>
+</main>
+
+<div class="modal-backdrop" id="privacyModal" hidden>
+  <section class="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-head"><h2 id="privacyModalTitle">この端末だけに保存</h2><button class="modal-close" id="privacyModalClose" type="button" aria-label="閉じる">×</button></div>
+    <div class="modal-content">
+      <p class="modal-lead"><span class="modal-check">✓</span> 選択したHTML・ZIPやサイト別データは、このブラウザのIndexedDBに保存されるよ。</p>
+      <div class="modal-point"><b>アップロードなし</b><span>このライブラリは、選択したファイルをサーバーへ送信しないよ。</span></div>
+      <div class="modal-point"><b>サイトごとに保存</b><span>各サイトのlocalStorage相当のデータも、この端末内で別々に保存するよ。</span></div>
+      <div class="modal-point"><b>バックアップ</b><span>「バックアップを書き出す」を押すと、ライブラリと各サイトの保存データをZIPでダウンロードできるよ。</span></div>
+      <p class="modal-warning">注意：実行するHTMLの内容は確認してね。実行するサイトはインターネット通信を利用できるよ。ブラウザのサイトデータを消すと、バックアップしていないライブラリも消える場合があるよ。</p>
+    </div>
+    <button class="primary modal-ok" id="privacyModalOk" type="button">OK</button>
+  </section>
 </div>
+
+<div id="runner" aria-label="HTML実行画面">
+  <iframe id="runnerFrame" title="選択したHTML" sandbox="allow-scripts allow-forms allow-popups allow-downloads allow-modals allow-pointer-lock" allow="fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>
+  <div id="runnerLoading">読み込み中…</div>
+</div>
+
 <script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id);
-const app=$('app'),homeScreen=$('homeScreen'),gameScreen=$('gameScreen'),editorScreen=$('editorScreen');
-const gameCanvas=$('gameCanvas'),gctx=gameCanvas.getContext('2d'),editorCanvas=$('editorCanvas'),ectx=editorCanvas.getContext('2d');
-const TAU=Math.PI*2,MAX_BOTS=31,MAX_PLAYERS=32,FORMAT='FallGuysRounds';
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const rand=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const uid=()=>Math.random().toString(36).slice(2,10);
-const clone=o=>JSON.parse(JSON.stringify(o));
-const typeNames={platform:'足場',checkpoint:'セーブポイント',slime:'スライム',goal:'ゴール',fan:'ファン',hammer:'ハンマー',spinner:'回転バー',movingPlatform:'動く足場',bumper:'バンパー',wall:'壁',jumpPad:'ジャンプ台',fallZone:'落下ゾーン'};
-const typeDefaults={
- platform:{w:12,d:10,h:1,z:0,color:'#39bce3'},checkpoint:{w:12,d:5,h:.5,z:0,color:'#44e0ad'},slime:{w:12,d:7,h:.4,z:0,color:'#ff5b9c'},goal:{w:16,d:7,h:.6,z:0,color:'#ffe16b'},fan:{w:3,d:3,h:2,z:0,color:'#9b8bff',speed:12},hammer:{w:2,d:12,h:2,z:2,color:'#ffb14a',speed:2},spinner:{w:3,d:14,h:1.3,z:1.5,color:'#fa6c80',speed:1.6},movingPlatform:{w:9,d:8,h:.8,z:0,color:'#7e91ff',speed:1.4},bumper:{w:3,d:3,h:2,z:0,color:'#ffcf59',speed:10},wall:{w:12,d:1.5,h:3,z:0,color:'#a5b3db'},jumpPad:{w:4,d:4,h:.5,z:0,color:'#48e1cc',speed:18},fallZone:{w:12,d:8,h:.2,z:-.1,color:'#f74d87'}
-};
-function obj(type,x=0,y=0,extra={}){return {id:uid(),type,x,y,...clone(typeDefaults[type]||typeDefaults.platform),...extra};}
-function makeRound(name,phase,mode,objects,timeLimit=100,qualifyCount=24){return {id:uid(),name,phase,mode,timeLimit,qualifyCount,world:{width:48,length:180},spawn:{x:0,y:6,z:0},objects};}
-function demoRounds(){
- const p=(x,y,w,d,extra={})=>obj('platform',x,y,{w,d,...extra});
- const cp=(x,y,w=12)=>obj('checkpoint',x,y,{w,d:4});
- const race1=makeRound('ビーン・ロード','qualifier','race',[
-  p(0,8,18,18),p(0,28,18,12),p(-5,45,10,10),p(5,61,10,10),p(0,78,15,12),p(0,99,20,15),p(0,121,18,12),p(0,143,24,17),
-  cp(0,78),obj('spinner',0,28,{w:2,d:15,z:1.6,speed:1.8}),obj('hammer',-5,45,{w:2,d:9,z:2,speed:2.5}),obj('jumpPad',5,58,{w:3,d:3,speed:18}),obj('goal',0,145,{w:22,d:5})
- ],100,32);
- const race2=makeRound('ジグザグ・ジャンプ','qualifier','race',[
-  p(0,8,20,18),p(-7,29,10,10),p(7,46,10,10),p(-7,64,10,10),p(7,82,10,10),p(0,102,15,12),p(0,122,20,14),p(0,145,24,17),
-  cp(0,102),obj('bumper',-7,29,{w:3,d:3}),obj('fan',7,46,{w:3,d:3,rotation:180,speed:9}),obj('spinner',0,122,{w:2,d:15,z:1.3,speed:2}),obj('goal',0,147,{w:22,d:5})
- ],105,32);
- const race3=makeRound('スライム・ラン','qualifier','race',[
-  p(0,8,20,18),p(0,29,18,10),p(-5,47,10,10),p(5,65,10,10),p(0,84,15,12),p(0,105,20,14),p(0,127,22,14),p(0,148,24,17),
-  obj('slime',0,40,{w:10,d:5,z:.1}),cp(0,84),obj('movingPlatform',0,105,{w:8,d:8,speed:1.5,amplitude:4}),obj('goal',0,150,{w:22,d:5})
- ],110,32);
- const surv1=makeRound('クラッシュ・プラットフォーム','qualifier','survival',[
-  p(0,70,38,42),obj('spinner',0,61,{w:2,d:28,z:1.4,speed:1.9}),obj('hammer',-10,75,{w:2,d:15,z:2,speed:2.4}),obj('hammer',10,76,{w:2,d:14,z:2,speed:-2.2}),obj('fan',0,88,{w:4,d:4,rotation:180,speed:8})
- ],80,32);
- surv1.spawn={x:0,y:70,z:0};
- const final1=makeRound('スピン・サバイバル','final','survival',[
-  p(0,70,38,40),obj('spinner',0,60,{w:2,d:31,z:1.4,speed:2.2}),obj('spinner',0,80,{w:2,d:31,z:1.4,speed:-1.7}),obj('hammer',-12,70,{w:2,d:13,z:2,speed:2.8}),obj('hammer',12,70,{w:2,d:13,z:2,speed:-2.6})
- ],90,1);
- final1.spawn={x:0,y:70,z:0};
- const final2=makeRound('ラスト・スプリント','final','race',[
-  p(0,8,20,18),p(-6,30,11,10),p(6,49,11,10),p(-6,69,11,10),p(6,89,11,10),p(0,110,17,12),p(0,132,22,16),p(0,154,26,18),cp(110),obj('spinner',0,132,{w:2,d:17,z:1.5,speed:2.1}),obj('jumpPad',6,87,{w:3,d:3,speed:19}),obj('goal',0,157,{w:23,d:6})
- ],100,1);
- return [race1,race2,race3,surv1,final1,final2];
-}
-let rounds=demoRounds(),currentRoundId=rounds[0].id,selectedObjectId=null,placingType=null,editorScale=1,editorOffset={x:0,y:0},editorDrag=null;
-let game={active:false,status:'menu',test:false,players:[],roundIndex:0,roundStages:[],current:null,time:0,transitionTimer:0,qualifyTarget:24,playerQualified:false,finalWinner:false,camYaw:0,camPitch:.42,camDist:13,lastFrame:0,acc:0,elapsed:0};
-let input={x:0,y:0,jump:false,dive:false,jumpPressed:false,divePressed:false,mouseDown:false,mouseX:0,mouseY:0};
-let joystick={active:false,id:null,cx:0,cy:0};
-const isTouch=()=>('ontouchstart'in window)||navigator.maxTouchPoints>0;
-function showScreen(s){[homeScreen,gameScreen,editorScreen].forEach(x=>x.classList.remove('active'));s.classList.add('active');}
-function getRound(){return rounds.find(r=>r.id===currentRoundId)||rounds[0];}
-function saveLocal(){try{localStorage.setItem('fgRoundsLab_v1',JSON.stringify(rounds));}catch(e){console.warn('localStorage save failed',e);}}
-function loadLocal(){try{const s=localStorage.getItem('fgRoundsLab_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length)rounds=a;}}catch(e){console.warn('localStorage load failed',e);}}
-function refreshStageSelect(){const sel=$('stageSelect');sel.innerHTML='';rounds.forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=`${r.phase==='final'?'F':'予選'} · ${r.name}`;sel.append(o);});if(!rounds.some(r=>r.id===currentRoundId))currentRoundId=rounds[0]?.id;sel.value=currentRoundId;}
-function refreshObjectList(){const list=$('objectList');list.innerHTML='';const r=getRound();r.objects.forEach((o,i)=>{const b=document.createElement('button');b.className='objectRow'+(o.id===selectedObjectId?' selected':'');b.textContent=`${String(i+1).padStart(2,'0')} · ${typeNames[o.type]||o.type}`;b.onclick=()=>selectObject(o.id);list.append(b);});}
-function loadRoundToEditor(){const r=getRound();$('stageName').value=r.name;$('stagePhase').value=r.phase;$('stageMode').value=r.mode;$('stageTime').value=r.timeLimit;$('stageQualify').value=r.qualifyCount;selectedObjectId=null;placingType=null;updateSelectedPanel();refreshObjectList();drawEditor();}
-function syncStageMeta(){const r=getRound();r.name=$('stageName').value.trim()||'Untitled Round';r.phase=$('stagePhase').value;r.mode=$('stageMode').value;r.timeLimit=clamp(Number($('stageTime').value)||100,15,600);r.qualifyCount=clamp(Number($('stageQualify').value)||1,1,32);saveLocal();refreshStageSelect();}
-function selectObject(id){selectedObjectId=id;placingType=null;updateSelectedPanel();refreshObjectList();drawEditor();}
-function selectedObj(){return getRound().objects.find(o=>o.id===selectedObjectId)||null;}
-function updateSelectedPanel(){const o=selectedObj();$('selectedName').textContent=o?`${typeNames[o.type]} · ${o.id.slice(0,5)}`:'未選択';$('editorStatusLeft').textContent=o?`選択: ${typeNames[o.type]}`:placingType?`配置モード: ${typeNames[placingType]}`:'選択: なし';const map={objX:'x',objY:'y',objW:'w',objD:'d',objZ:'z',objH:'h',objRot:'rotation',objSpeed:'speed',objAmplitude:'amplitude'};Object.entries(map).forEach(([id,k])=>{const el=$(id);el.value=o?(o[k]??0):'';el.disabled=!o;});$('applyProps').disabled=!o;$('deleteObj').disabled=!o;$('duplicateObj').disabled=!o;$('rotateObj').disabled=!o;}
-function addObject(type,x=0,y=0){const r=getRound();const o=obj(type,x,y);if(type==='goal'){const old=r.objects.findIndex(v=>v.type==='goal');if(old>=0)r.objects.splice(old,1);}r.objects.push(o);selectedObjectId=o.id;placingType=null;saveLocal();updateSelectedPanel();refreshObjectList();drawEditor();}
-function newStage(){const name=`NEW ROUND ${rounds.length+1}`;const r=makeRound(name,'qualifier','race',[obj('platform',0,7,{w:18,d:18}),obj('platform',0,34,{w:14,d:14}),obj('checkpoint',0,34,{w:10,d:3}),obj('goal',0,58,{w:20,d:7})],100,32);rounds.push(r);currentRoundId=r.id;refreshStageSelect();loadRoundToEditor();saveLocal();}
-function removeSelected(){const r=getRound();const i=r.objects.findIndex(o=>o.id===selectedObjectId);if(i>=0){r.objects.splice(i,1);selectedObjectId=null;saveLocal();updateSelectedPanel();refreshObjectList();drawEditor();}}
-function duplicateSelected(){const o=selectedObj();if(!o)return;const c=clone(o);c.id=uid();c.x+=2;c.y+=2;getRound().objects.push(c);selectedObjectId=c.id;saveLocal();updateSelectedPanel();refreshObjectList();drawEditor();}
-function applyProps(){const o=selectedObj();if(!o)return;const map={objX:'x',objY:'y',objW:'w',objD:'d',objZ:'z',objH:'h',objRot:'rotation',objSpeed:'speed',objAmplitude:'amplitude'};for(const [id,k] of Object.entries(map)){const v=Number($(id).value);if(Number.isFinite(v))o[k]=v;}o.w=Math.max(.5,o.w);o.d=Math.max(.5,o.d);o.h=Math.max(.1,o.h);saveLocal();updateSelectedPanel();refreshObjectList();drawEditor();}
-function base36Time(){let n=Math.floor(Date.now()/1000),s='';do{const r=n%36;s=(r<10?String(r):String.fromCharCode(87+r))+s;n=Math.floor(n/36);}while(n>0);return s.padStart(8,'0');}
-function downloadBlob(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-function exportFgr(all){const list=all?rounds:[getRound()];const data={format:FORMAT,version:1,exportedAt:new Date().toISOString(),units:'world-units',rounds:list.map(r=>clone(r))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/vnd.fallguysrounds+json'});downloadBlob(blob,`FallGuysRounds_${base36Time()}.fgr`);}
-function normalizeRound(src){if(!src||typeof src!=='object')throw new Error('ラウンドのデータが不正');const phase=src.phase==='final'?'final':'qualifier';const mode=src.mode==='survival'?'survival':'race';const accepted=Object.keys(typeDefaults);const objects=Array.isArray(src.objects)?src.objects.filter(o=>o&&accepted.includes(o.type)).map(o=>{const d=obj(o.type,Number(o.x)||0,Number(o.y)||0,o);d.id=uid();d.x=Number.isFinite(+o.x)?+o.x:0;d.y=Number.isFinite(+o.y)?+o.y:0;d.w=Math.max(.5,Number(o.w)||d.w);d.d=Math.max(.5,Number(o.d)||d.d);d.z=Number.isFinite(+o.z)?+o.z:d.z;d.h=Math.max(.1,Number(o.h)||d.h);return d;}):[];if(objects.length===0)throw new Error('オブジェクトが1つもありません');return {id:uid(),name:String(src.name||'Imported Round').slice(0,40),phase,mode,timeLimit:clamp(Number(src.timeLimit)||100,15,600),qualifyCount:clamp(Number(src.qualifyCount)||8,1,32),world:{width:48,length:180},spawn:{x:Number(src.spawn?.x)||0,y:Number(src.spawn?.y)||6,z:Number(src.spawn?.z)||0},objects};}
-async function importFgr(file){try{const raw=JSON.parse(await file.text());let arr=Array.isArray(raw)?raw:(Array.isArray(raw.rounds)?raw.rounds:[raw]);const incoming=arr.map(normalizeRound);rounds.push(...incoming);currentRoundId=incoming[0].id;refreshStageSelect();loadRoundToEditor();saveLocal();alert(`${incoming.length}個のラウンドを追加したよ！`);}catch(e){alert('読み込みに失敗: '+e.message);}}
-function resizeCanvas(c,ctx){const rect=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}ctx.setTransform(dpr,0,0,dpr,0,0);return {w:rect.width,h:rect.height,dpr};}
-function editorWorldToScreen(x,y,size){return {x:size.w/2+(x-editorOffset.x)*editorScale,y:size.h*.52-(y-editorOffset.y)*editorScale};}
-function editorScreenToWorld(x,y,size){return {x:(x-size.w/2)/editorScale+editorOffset.x,y:(size.h*.52-y)/editorScale+editorOffset.y};}
-function drawEditor(){if(!editorScreen.classList.contains('active'))return;const sz=resizeCanvas(editorCanvas,ectx),w=sz.w,h=sz.h,ctx=ectx;ctx.clearRect(0,0,w,h);ctx.fillStyle='#111a34';ctx.fillRect(0,0,w,h);const unit=editorScale;ctx.save();ctx.strokeStyle='#26365c';ctx.lineWidth=1;const step=Math.max(10,unit*5);for(let x=(w/2-editorOffset.x*unit)%step;x<w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=(h*.52+editorOffset.y*unit)%step;y<h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}ctx.restore();const r=getRound();
- const drawTop=(o)=>{const p=editorWorldToScreen(o.x,o.y,sz),ww=o.w*unit,dd=o.d*unit;ctx.save();ctx.translate(p.x,p.y);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color||typeDefaults[o.type].color;ctx.globalAlpha=o.type==='fallZone'?.3:.75;ctx.fillRect(-ww/2,-dd/2,ww,dd);ctx.globalAlpha=1;ctx.strokeStyle=o.id===selectedObjectId?'#ffe16b':'#dce8ff99';ctx.lineWidth=o.id===selectedObjectId?3:1.2;ctx.strokeRect(-ww/2,-dd/2,ww,dd);if(o.type==='spinner'||o.type==='hammer'){ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,unit*.7);ctx.beginPath();ctx.moveTo(-ww/2,0);ctx.lineTo(ww/2,0);ctx.stroke();}if(o.type==='fan'){ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('↗',0,4);}ctx.restore();ctx.fillStyle='#fff';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText(typeNames[o.type],p.x,p.y+4);};
- r.objects.forEach(drawTop);const s=editorWorldToScreen(r.spawn.x,r.spawn.y,sz);ctx.fillStyle='#ffe16b';ctx.beginPath();ctx.arc(s.x,s.y,6,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.fillText('START',s.x,s.y-11);ctx.fillStyle='#aab5d5';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText(`X ${editorOffset.x.toFixed(1)} · Y ${editorOffset.y.toFixed(1)} · ${editorScale.toFixed(1)} px/u`,10,18);}
-const toolTypes=['platform','checkpoint','slime','goal','fan','hammer','spinner','movingPlatform','bumper','wall','jumpPad','fallZone'];
-function buildTools(){const grid=$('toolGrid');grid.innerHTML='';toolTypes.forEach(t=>{const b=document.createElement('button');b.textContent=typeNames[t];b.dataset.type=t;b.onclick=()=>{placingType=t;selectedObjectId=null;updateSelectedPanel();refreshObjectList();drawEditor();};grid.append(b);});}
-function getObjPos(o,time){let x=o.x,y=o.y;if(o.type==='movingPlatform'){const a=(o.amplitude??4),s=o.speed??1.4;x+=Math.sin(time*s)*a;}return {x,y};}
-function rotateVec(x,y,a){const c=Math.cos(a),s=Math.sin(a);return {x:x*c-y*s,y:x*s+y*c};}
-function pointRect(px,py,rx,ry,w,d,rot=0){const q=rotateVec(px-rx,py-ry,-rot);return Math.abs(q.x)<=w/2&&Math.abs(q.y)<=d/2;}
-function makePlayer(id,bot,index){const x=bot?rand(-8,8):0;return {id,bot,index,x,y:5+(bot?rand(-4,4):0),z:0,vx:0,vy:0,vz:0,grounded:true,groundObj:null,stumble:0,diveTimer:0,diveUsed:false,jumpBuffer:0,eliminated:false,finished:false,finishTime:0,checkpoint:null,deaths:0,progress:0,botThink:0,botTargetX:x,botTargetY:20,stuck:0,prevY:0,color:bot?`hsl(${Math.floor(Math.random()*360)} 75% 65%)`:'#ffe16b'};}
-function startMatch(test=false,withBots=true,chosenRound=null){game.test=test;game.roundIndex=0;game.elapsed=0;game.active=true;game.finalWinner=false;game.playerQualified=true;game.status='playing';game.camYaw=0;game.camPitch=.42;game.camDist=13;if(test){game.roundStages=[chosenRound||getRound()];}else{const pre=rounds.filter(r=>r.phase==='qualifier');const finals=rounds.filter(r=>r.phase==='final');if(pre.length<3||finals.length<1){alert('予選ラウンドが3つ以上、ファイナルが1つ以上必要だよ。エディタで追加してね！');return;}const candidates=pre.slice();const chosen=[];while(chosen.length<3){const i=Math.floor(Math.random()*candidates.length);chosen.push(candidates.splice(i,1)[0]);}game.roundStages=[...chosen,pick(finals)];}
- const count=test&&!withBots?1:MAX_PLAYERS;const entrants=[];entrants.push(makePlayer('player',false,0));for(let i=1;i<count;i++)entrants.push(makePlayer('bot'+i,true,i));game.players=entrants;game.roundIndex=0;startRoundStage();showScreen(gameScreen);$('touchHud').style.display=isTouch()?'block':'none';$('gameOverlay').classList.remove('show');}
-function startRoundStage(){const stage=game.roundStages[game.roundIndex];game.current=stage;game.time=stage.timeLimit;game.elapsed=0;game.acc=0;game.status='playing';game.players.forEach((p,i)=>{p.x=p.bot?rand(-8,8):stage.spawn.x;p.y=stage.spawn.y+(p.bot?rand(-3,3):0);p.z=stage.spawn.z||0;p.vx=0;p.vy=0;p.vz=0;p.grounded=true;p.groundObj=null;p.stumble=0;p.diveTimer=0;p.diveUsed=false;p.eliminated=false;p.finished=false;p.finishTime=0;p.deaths=0;p.progress=0;p.checkpoint=null;p.botThink=rand(0,.3);p.prevY=p.y;});game.roundsRemaining=game.roundStages.length-game.roundIndex;game.qualifyTarget=game.test?1:(game.roundIndex===3?1:Math.min([24,16,8][game.roundIndex]||8,clamp(Number(stage.qualifyCount)||32,1,32))); game.camYaw=0;updateHud();}
-function updateHud(){const stage=game.current;if(!stage)return;$('roundTitle').textContent=game.test?'テストプレイ':game.roundIndex<3?`予選 ${game.roundIndex+1} / 3`:'FINAL';$('roundName').textContent=stage.name;$('remaining').textContent=game.test?`${Math.ceil(game.time)}s`:stage.mode==='survival'?`${game.players.filter(p=>!p.eliminated).length} 人`:`${game.players.filter(p=>!p.eliminated).length} 人`;$('gameHint').textContent=isTouch()?'左スティック：移動 / 右上：ダイブ / 右下：ジャンプ':'WASD：移動 / Space：ジャンプ / Ctrl：ダイブ / マウスドラッグ：視点';}
-function playerRespawn(p){p.deaths++;if(game.test){const cp=p.checkpoint||game.current.spawn;p.x=cp.x;p.y=cp.y;p.z=cp.z||0;p.vx=0;p.vy=0;p.vz=0;p.grounded=true;p.stumble=0;p.diveUsed=false;return;}if(p.checkpoint){p.x=p.checkpoint.x;p.y=p.checkpoint.y;p.z=p.checkpoint.z||0;p.vx=0;p.vy=0;p.vz=0;p.grounded=true;p.stumble=0;}else{p.eliminated=true;}}
-function playerDive(p){if(p.eliminated||p.finished)return;if(p.grounded){p.vx+=Math.sin(game.camYaw)*8;p.vy+=Math.cos(game.camYaw)*8;p.diveTimer=.48;p.stumble=Math.max(p.stumble,.2);}else if(!p.diveUsed){const fx=Math.sin(game.camYaw),fy=Math.cos(game.camYaw);p.vx+=fx*9.5;p.vy+=fy*9.5;p.vz=Math.min(p.vz,-1.8);p.diveUsed=true;p.diveTimer=.48;}}
-function playerJump(p){if(p.eliminated||p.finished)return;if(p.grounded){p.vz=12.2;p.grounded=false;p.groundObj=null;p.diveUsed=false;}else p.jumpBuffer=.12;}
-function botInput(p,dt){if(p.finished||p.eliminated)return {x:0,y:0,jump:false,dive:false};p.botThink-=dt;if(p.botThink<=0){p.botThink=rand(.13,.28);const objs=game.current.objects;let target=null,best=Infinity;for(const o of objs){if(!['platform','checkpoint','movingPlatform','goal','jumpPad'].includes(o.type))continue;if(o.y<p.y+2||o.y>p.y+25)continue;const score=(o.y-p.y)+Math.abs(o.x-p.x)*.65;if(score<best){best=score;target=o;}}if(target){p.botTargetX=target.x+clamp((p.x-target.x)*-.1,-target.w*.18,target.w*.18);p.botTargetY=target.y;}else{p.botTargetX=clamp(p.x,-10,10);p.botTargetY=p.y+20;}}
- let dx=p.botTargetX-p.x,dy=Math.max(0,p.botTargetY-p.y);let x=clamp(dx/4,-1,1),y=1;if(Math.abs(dx)<.5)x=0;let jump=false,dive=false;const ahead=game.current.objects.filter(o=>['platform','movingPlatform','goal','jumpPad'].includes(o.type)&&o.y>p.y+2&&o.y<p.y+28).sort((a,b)=>a.y-b.y)[0];if(ahead&&p.grounded&&p.groundObj){const currentEnd=p.groundObj.y+p.groundObj.d/2-0.8;const nextStart=ahead.y-ahead.d/2;const gap=nextStart-currentEnd;if(gap>1.1&&p.y>currentEnd-3.6&&p.y<currentEnd+0.2)jump=true;}else if(ahead&&!p.grounded&&ahead.y-ahead.d/2-p.y<2.0&&Math.random()<.15)dive=true;
- if(p.stumble<=0&&p.grounded&&Math.random()<.012) dive=true;return {x,y,jump,dive};}
-const FIXED=1/120,GRAVITY=29.5,MAX_SPEED=9.1,ACCEL=31.5,AIR_CONTROL=.42,FRICTION=16.5,PLAYER_R=.62;
-function updatePlayer(p,dt,controls,time){if(p.eliminated||p.finished)return;p.prevY=p.y;p.progress=Math.max(p.progress,p.y);if(p.stumble>0)p.stumble=Math.max(0,p.stumble-dt);if(p.diveTimer>0)p.diveTimer-=dt;if(controls.jump)p.jumpBuffer=.12;else p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);if(controls.jump&&!p._jumpHeld){playerJump(p);p._jumpHeld=true;}if(!controls.jump)p._jumpHeld=false;if(controls.dive&&!p._diveHeld){playerDive(p);p._diveHeld=true;}if(!controls.dive)p._diveHeld=false;
- const yaw=p.bot?0:game.camYaw,fx=p.bot?0:Math.sin(yaw),fy=p.bot?1:Math.cos(yaw),rx=p.bot?1:Math.cos(yaw),ry=p.bot?0:-Math.sin(yaw);const forward=controls.y||0,side=controls.x||0;let tx=rx*side+fx*forward,ty=ry*side+fy*forward;const mag=Math.hypot(tx,ty);if(mag>1){tx/=mag;ty/=mag;}const control=p.stumble>0?.08:(p.grounded?1:AIR_CONTROL);if(mag>.01){p.vx+=tx*ACCEL*control*dt;p.vy+=ty*ACCEL*control*dt;}else if(p.grounded&&p.stumble<=0){const f=Math.max(0,1-FRICTION*dt);p.vx*=f;p.vy*=f;}
- const sp=Math.hypot(p.vx,p.vy);if(sp>MAX_SPEED){p.vx=p.vx/sp*MAX_SPEED;p.vy=p.vy/sp*MAX_SPEED;}
- // Continuous forces and moving obstacles.
- for(const o of game.current.objects){const pos=getObjPos(o,time);const dx=p.x-pos.x,dy=p.y-pos.y;if(o.type==='fan'){const dist=Math.hypot(dx,dy);if(dist<Math.max(o.w,o.d)*2.5&&Math.abs(p.z-(o.z||0))<5){const a=(o.rotation||0)*Math.PI/180;const strength=(o.speed||12)*(1-dist/(Math.max(o.w,o.d)*2.5));p.vx+=Math.sin(a)*strength*dt;p.vy+=Math.cos(a)*strength*dt;}}
- if(o.type==='bumper'&&Math.hypot(dx,dy)<(o.w/2+PLAYER_R)&&Math.abs(p.z-(o.z||0))<3){const d=Math.max(.01,Math.hypot(dx,dy));p.vx+=dx/d*(o.speed||10)*dt*10;p.vy+=dy/d*(o.speed||10)*dt*10;p.vz=Math.max(p.vz,4);p.stumble=.45;}
- if((o.type==='hammer'||o.type==='spinner')){const angle=(o.rotation||0)*Math.PI/180+(time*(o.speed||1.5));const len=(o.d||10)/2;const ax=pos.x-Math.sin(angle)*len,ay=pos.y-Math.cos(angle)*len,bx=pos.x+Math.sin(angle)*len,by=pos.y+Math.cos(angle)*len;const vx=bx-ax,vy=by-ay,t=clamp(((p.x-ax)*vx+(p.y-ay)*vy)/(vx*vx+vy*vy||1),0,1);const qx=ax+t*vx,qy=ay+t*vy,dist=Math.hypot(p.x-qx,p.y-qy);if(dist<PLAYER_R+(o.w||2)*.55&&p.z<(o.z||2)+2.5&&p.z+1.5>(o.z||0)){const nx=(p.x-qx)/(dist||1),ny=(p.y-qy)/(dist||1);const force=o.type==='hammer'?21:14;p.vx+=nx*force*dt*9;p.vy+=ny*force*dt*9;p.vz=Math.max(p.vz,5);p.stumble=Math.max(p.stumble,.65);}}
- }
- // Integrate horizontal movement, then prevent side penetration into walls.
- p.x+=p.vx*dt;p.y+=p.vy*dt;
- for(const o of game.current.objects){if(o.type!=='wall')continue;const pos=getObjPos(o,time);if(pointRect(p.x,p.y,pos.x,pos.y,o.w+PLAYER_R*1.5,o.d+PLAYER_R*1.5,(o.rotation||0)*Math.PI/180)&&p.z<(o.z||0)+o.h+1){const n=rotateVec(p.x-pos.x,p.y-pos.y,-(o.rotation||0)*Math.PI/180);if(Math.abs(n.x)/(o.w/2+PLAYER_R)>Math.abs(n.y)/(o.d/2+PLAYER_R)){p.x=pos.x+Math.sign(n.x||1)*(o.w/2+PLAYER_R);p.vx*=-.15;}else{p.y=pos.y+Math.sign(n.y||1)*(o.d/2+PLAYER_R);p.vy*=-.15;}}}
- // Gravity and landing on the highest platform crossed while descending.
- const oldZ=p.z;if(!p.grounded)p.vz-=GRAVITY*dt;else p.vz=0;p.z+=p.vz*dt;p.grounded=false;p.groundObj=null;
- let bestTop=-Infinity,bestObj=null;for(const o of game.current.objects){if(!['platform','checkpoint','movingPlatform','goal','jumpPad'].includes(o.type))continue;const pos=getObjPos(o,time);if(pointRect(p.x,p.y,pos.x,pos.y,o.w-PLAYER_R*.4,o.d-PLAYER_R*.4,(o.rotation||0)*Math.PI/180)){const top=o.z||0;if(oldZ>=top-.25&&p.z<=top+.12&&p.vz<=0&&top>bestTop){bestTop=top;bestObj=o;}}}
- if(bestObj){p.z=bestTop;p.vz=0;p.grounded=true;p.groundObj=bestObj;if(bestObj.type==='jumpPad'){p.vz=bestObj.speed||18;p.grounded=false;p.groundObj=null;}}
- if(p.grounded){p.diveUsed=false;for(const o of game.current.objects){if(pointRect(p.x,p.y,o.x,o.y,o.w,o.d,(o.rotation||0)*Math.PI/180)&&Math.abs(p.z-(o.z||0))<.6){if(o.type==='checkpoint')p.checkpoint={x:o.x,y:o.y+o.d*.25,z:o.z||0};if(o.type==='goal'){p.finished=true;p.finishTime=game.elapsed;}}}}
- // Hazard collision: slime and fall zones are deliberately fatal in normal rounds.
- for(const o of game.current.objects){if(o.type==='slime'||o.type==='fallZone'){const pos=getObjPos(o,time);if(pointRect(p.x,p.y,pos.x,pos.y,o.w,o.d,(o.rotation||0)*Math.PI/180)&&p.z<(o.z||0)+1.2){playerRespawn(p);return;}}}
- if(p.z<-10||Math.abs(p.x)>60||p.y<-25||p.y>230){playerRespawn(p);return;}
- if(p.finished)p.progress=999;
-}
-function finishRound(){if(game.status!=='playing')return;game.status='intermission';const stage=game.current;const live=game.players.filter(p=>!p.eliminated);const sorted=[...live].sort((a,b)=>{if(a.finished!==b.finished)return a.finished?-1:1;if(a.finished&&b.finished)return a.finishTime-b.finishTime;return b.progress-a.progress;});const target=game.test?1:Math.min(game.qualifyTarget,sorted.length);const qualified=sorted.slice(0,target);game.playerQualified=qualified.some(p=>!p.bot);if(game.roundIndex===3){game.finalWinner=qualified.some(p=>!p.bot);showOverlay(game.finalWinner?'YOU WIN!':'ROUND OVER',game.finalWinner?'クラウン獲得！おめでとう！':'ファイナルで敗退…', 'もう一度プレイ','メニュー',()=>startMatch(false,true));return;}
- if(game.test){showOverlay('テスト終了？','ゴール到達、または制限時間終了。エディタに戻って調整できるよ。','エディタに戻る','もう一度テスト',()=>{showScreen(editorScreen);$('touchHud').style.display='none';drawEditor();},()=>startMatch(true,$('testBots').checked,game.current));return;}
- game.nextEntrants=qualified;if(!game.playerQualified){showOverlay('脱落…',`通過順位は ${sorted.findIndex(p=>!p.bot)<0?'順位外':(sorted.findIndex(p=>!p.bot)+1)+'位'}。次のラウンドには進めなかった…`,'最初からプレイ','メニュー',()=>startMatch(false,true));return;}
- showOverlay('ROUND CLEAR!',`${stage.name} を突破！ 次は ${game.roundIndex===2?'ファイナル':'予選 '+(game.roundIndex+2)}。`,'次へ','メニュー',()=>{game.roundIndex++;game.players=game.nextEntrants;startRoundStage();$('gameOverlay').classList.remove('show');},()=>{game.active=false;game.status='menu';showScreen(homeScreen);$('touchHud').style.display='none';});}
-function showOverlay(title,text,primary,secondary,onPrimary,onSecondary){$('overlayTitle').textContent=title;$('overlayText').textContent=text;$('overlayPrimary').textContent=primary;$('overlaySecondary').textContent=secondary;$('overlayPrimary').onclick=()=>{if(onPrimary)onPrimary();};$('overlaySecondary').onclick=()=>{if(onSecondary)onSecondary();else{showScreen(homeScreen);$('touchHud').style.display='none';}};$('gameOverlay').classList.add('show');}
-function gameStep(dt){if(game.status!=='playing')return;game.time-=dt;game.elapsed+=dt;const t=game.elapsed;for(const p of game.players){if(p.eliminated||p.finished)continue;let c;if(p.bot)c=botInput(p,dt);else c={x:input.x,y:input.y,jump:input.jump,dive:input.dive};updatePlayer(p,dt,c,t);}
- if(game.current.mode==='race'){const finished=game.players.filter(p=>p.finished&&!p.eliminated).length;if(finished>=game.qualifyTarget||game.time<=0)finishRound();}else{const alive=game.players.filter(p=>!p.eliminated).length;if(alive<=game.qualifyTarget||game.time<=0)finishRound();}
- updateHud();}
-function project(x,y,z,camera,w,h){const yaw=game.camYaw,pitch=game.camPitch;const fx=Math.sin(yaw),fy=Math.cos(yaw),rx=Math.cos(yaw),ry=-Math.sin(yaw);const target=game.players.find(p=>!p.bot)||game.players[0];const tx=target?target.x:0,ty=target?target.y:5,tz=target?target.z+1.0:1;const cx=tx-fx*game.camDist,cy=ty-fy*game.camDist,cz=tz+game.camDist*.58;const dx=x-cx,dy=y-cy,dz=z-cz;const depth=dx*fx*Math.cos(pitch)+dy*fy*Math.cos(pitch)-dz*Math.sin(pitch);const sx=dx*rx+dy*ry;const sy=-dx*fx*Math.sin(pitch)-dy*fy*Math.sin(pitch)+dz*Math.cos(pitch);const focal=Math.min(w,h)*.9;const d=Math.max(1,depth);return {x:w/2+sx*focal/d,y:h*.51-sy*focal/d,scale:focal/d,depth};}
-function drawBox(ctx,o,pos,w,h,time){const x=pos.x,y=pos.y,z=o.z||0,ww=o.w,dd=o.d,th=o.h||1;const corners=[[-ww/2,-dd/2],[ww/2,-dd/2],[ww/2,dd/2],[-ww/2,dd/2]].map(([a,b])=>{const v=rotateVec(a,b,(o.rotation||0)*Math.PI/180);return [x+v.x,y+v.y];});const top=corners.map(([a,b])=>project(a,b,z,null,w,h));const bot=corners.map(([a,b])=>project(a,b,z-th,null,w,h));ctx.save();ctx.globalAlpha=o.type==='fallZone'?.46:1;const col=o.color||typeDefaults[o.type]?.color||'#5d8bc9';const face=(arr,fill,stroke)=>{ctx.beginPath();ctx.moveTo(arr[0].x,arr[0].y);for(let i=1;i<arr.length;i++)ctx.lineTo(arr[i].x,arr[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}};
- for(let i=0;i<4;i++){const j=(i+1)%4;face([top[i],top[j],bot[j],bot[i]],shade(col,-32+i*3),'#11182a66');}face(top,col,'#ffffff66');ctx.restore();}
-function shade(hex,amt){if(!/^#([0-9a-f]{6})$/i.test(hex))return hex;let n=parseInt(hex.slice(1),16),r=clamp((n>>16)+amt,0,255),g=clamp(((n>>8)&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return '#'+(1<<24|r<<16|g<<8|b).toString(16).slice(1);}
-function drawPlayer(ctx,p,w,h){if(p.eliminated)return;const foot=project(p.x,p.y,p.z,null,w,h),head=project(p.x,p.y,p.z+1.75,null,w,h);const size=Math.max(3,foot.scale*.72),bodyH=Math.max(7,Math.abs(head.y-foot.y));ctx.save();ctx.translate(foot.x,foot.y);ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,2,size*.75,size*.27,0,0,TAU);ctx.fill();ctx.fillStyle=p.color;ctx.strokeStyle='#17213d';ctx.lineWidth=Math.max(1,size*.08);ctx.beginPath();ctx.ellipse(0,-bodyH*.38,size*.62,bodyH*.38,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-size*.18,-bodyH*.53,size*.15,size*.11,0,0,TAU);ctx.ellipse(size*.18,-bodyH*.53,size*.15,size*.11,0,0,TAU);ctx.fill();ctx.fillStyle='#1b2544';ctx.beginPath();ctx.arc(-size*.18,-bodyH*.53,size*.055,0,TAU);ctx.arc(size*.18,-bodyH*.53,size*.055,0,TAU);ctx.fill();if(!p.bot){ctx.strokeStyle='#ffe16b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-bodyH*.4,size*.85,0,TAU);ctx.stroke();}ctx.restore();}
-function drawGame(){if(!gameScreen.classList.contains('active'))return;const sz=resizeCanvas(gameCanvas,gctx),w=sz.w,h=sz.h,ctx=gctx;ctx.clearRect(0,0,w,h);const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#52668c');sky.addColorStop(.42,'#27385f');sky.addColorStop(1,'#10182e');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);if(!game.current)return;
- // Distant decorative arena bands.
- ctx.fillStyle='#91a8d233';ctx.fillRect(0,h*.57,w,h*.43);
- const time=game.elapsed;const items=[];game.current.objects.forEach(o=>{const pos=getObjPos(o,time);items.push({o,pos,depth:project(pos.x,pos.y,o.z||0,null,w,h).depth});});items.sort((a,b)=>b.depth-a.depth);items.forEach(({o,pos})=>{if(o.type==='hammer'||o.type==='spinner'){const a=(o.rotation||0)*Math.PI/180+time*(o.speed||1.5),len=o.d/2;const a1={x:pos.x-Math.sin(a)*len,y:pos.y-Math.cos(a)*len},a2={x:pos.x+Math.sin(a)*len,y:pos.y+Math.cos(a)*len};const p1=project(a1.x,a1.y,o.z||1,null,w,h),p2=project(a2.x,a2.y,o.z||1,null,w,h);ctx.strokeStyle=o.color;ctx.lineWidth=Math.max(4,p1.scale*(o.w||2)*.55);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();[p1,p2].forEach(p=>{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4,p.scale*1.1),0,TAU);ctx.fill();});}else if(o.type==='fan'){drawBox(ctx,o,pos,w,h,time);const c=project(pos.x,pos.y,(o.z||0)+o.h+1,null,w,h);ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(10,c.scale*1.1)}px system-ui`;ctx.textAlign='center';ctx.fillText('➤',c.x,c.y);}else if(o.type==='bumper'){drawBox(ctx,o,pos,w,h,time);}else drawBox(ctx,o,pos,w,h,time);});
- const players=[...game.players].filter(p=>!p.eliminated).sort((a,b)=>project(b.x,b.y,b.z,null,w,h).depth-project(a.x,a.y,a.z,null,w,h).depth);players.forEach(p=>drawPlayer(ctx,p,w,h));
- if(game.status==='playing'&&game.time<=0)finishRound();}
-let editorViewInitialized=false;
-function editorResize(){if(editorScreen.classList.contains('active'))drawEditor();}
-function editorPointerDown(e){const r=editorCanvas.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,sz={w:r.width,h:r.height};editorCanvas.setPointerCapture?.(e.pointerId);const world=editorScreenToWorld(sx,sy,sz);if(placingType){addObject(placingType,Math.round(world.x*2)/2,Math.round(world.y*2)/2);return;}const objs=[...getRound().objects].reverse();let found=null;for(const o of objs){if(pointRect(world.x,world.y,o.x,o.y,o.w,o.d,(o.rotation||0)*Math.PI/180)){found=o;break;}}if(found){selectObject(found.id);editorDrag={id:found.id,dx:world.x-found.x,dy:world.y-found.y,pointer:e.pointerId};}else{selectedObjectId=null;updateSelectedPanel();refreshObjectList();editorDrag={pan:true,startX:sx,startY:sy,ox:editorOffset.x,oy:editorOffset.y,pointer:e.pointerId};drawEditor();}}
-function editorPointerMove(e){if(!editorDrag||editorDrag.pointer!==e.pointerId)return;const r=editorCanvas.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,sz={w:r.width,h:r.height};if(editorDrag.pan){editorOffset.x=editorDrag.ox-(sx-editorDrag.startX)/editorScale;editorOffset.y=editorDrag.oy+(sy-editorDrag.startY)/editorScale;drawEditor();return;}const o=getRound().objects.find(v=>v.id===editorDrag.id);if(o){const p=editorScreenToWorld(sx,sy,sz);o.x=Math.round((p.x-editorDrag.dx)*2)/2;o.y=Math.round((p.y-editorDrag.dy)*2)/2;updateSelectedPanel();drawEditor();}}
-function editorPointerUp(e){if(editorDrag&&editorDrag.pointer===e.pointerId){if(!editorDrag.pan)saveLocal();editorDrag=null;}}
-function resetEditorView(){editorOffset={x:0,y:72};editorScale=Math.min((editorCanvas.clientWidth||800)/62,(editorCanvas.clientHeight||600)/170);editorScale=clamp(editorScale,2,14);drawEditor();}
-function goEditor(){showScreen(editorScreen);refreshStageSelect();loadRoundToEditor();if(!editorViewInitialized){resetEditorView();editorViewInitialized=true;}else drawEditor();}
-function goPlay(){const pre=rounds.filter(r=>r.phase==='qualifier'),fin=rounds.filter(r=>r.phase==='final');if(pre.length<3||fin.length<1){alert('プレイするには予選3ラウンド以上とファイナル1ラウンド以上が必要だよ。');return;}startMatch(false,true);}
-// Game camera drag and desktop input.
-gameCanvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){input.mouseDown=true;input.mouseX=e.clientX;input.mouseY=e.clientY;gameCanvas.setPointerCapture?.(e.pointerId);}});
-gameCanvas.addEventListener('pointermove',e=>{if(input.mouseDown&&e.pointerType==='mouse'){const dx=e.clientX-input.mouseX;game.camYaw+=dx*.006;input.mouseX=e.clientX;input.mouseY=e.clientY;}});
-window.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')input.mouseDown=false;});
-window.addEventListener('keydown',e=>{if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyW'||e.code==='ArrowUp')input.y=1;if(e.code==='KeyS'||e.code==='ArrowDown')input.y=-1;if(e.code==='KeyA'||e.code==='ArrowLeft')input.x=-1;if(e.code==='KeyD'||e.code==='ArrowRight')input.x=1;if(e.code==='Space')input.jump=true;if(e.code==='ControlLeft'||e.code==='ControlRight'||e.code==='KeyX')input.dive=true;if(e.code==='Escape'&&gameScreen.classList.contains('active')){showOverlay('PAUSE','ゲームを中断する？','続ける','メニュー',()=>$('gameOverlay').classList.remove('show'),()=>{game.active=false;showScreen(homeScreen);$('touchHud').style.display='none';});}});
-window.addEventListener('keyup',e=>{if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.code==='KeyW'||e.code==='ArrowUp'){if(input.y===1)input.y=0;}if(e.code==='KeyS'||e.code==='ArrowDown'){if(input.y===-1)input.y=0;}if(e.code==='KeyA'||e.code==='ArrowLeft'){if(input.x===-1)input.x=0;}if(e.code==='KeyD'||e.code==='ArrowRight'){if(input.x===1)input.x=0;}if(e.code==='Space')input.jump=false;if(e.code==='ControlLeft'||e.code==='ControlRight'||e.code==='KeyX')input.dive=false;});
-function bindTouchButton(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);input[key]=true;});const up=e=>{e.preventDefault();input[key]=false;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',()=>input[key]=false);}
-bindTouchButton('jumpBtn','jump');bindTouchButton('diveBtn','dive');
-$('joyBase').addEventListener('pointerdown',e=>{e.preventDefault();joystick.active=true;joystick.id=e.pointerId;const r=$('joyBase').getBoundingClientRect();joystick.cx=r.left+r.width/2;joystick.cy=r.top+r.height/2;$('joyBase').setPointerCapture?.(e.pointerId);moveJoy(e);});
-function moveJoy(e){if(!joystick.active||e.pointerId!==joystick.id)return;const dx=e.clientX-joystick.cx,dy=e.clientY-joystick.cy,max=43,len=Math.hypot(dx,dy),scale=len>max?max/len:1;const x=dx*scale,y=dy*scale;$('joyKnob').style.transform=`translate(${x}px,${y}px)`;input.x=clamp(x/max,-1,1);input.y=clamp(-y/max,-1,1);}
-$('joyBase').addEventListener('pointermove',moveJoy);function endJoy(e){if(e.pointerId!==joystick.id)return;joystick.active=false;joystick.id=null;input.x=0;input.y=0;$('joyKnob').style.transform='translate(0,0)';}$('joyBase').addEventListener('pointerup',endJoy);$('joyBase').addEventListener('pointercancel',endJoy);
-// Editor interactions.
-editorCanvas.addEventListener('pointerdown',editorPointerDown);editorCanvas.addEventListener('pointermove',editorPointerMove);editorCanvas.addEventListener('pointerup',editorPointerUp);editorCanvas.addEventListener('pointercancel',editorPointerUp);
-editorCanvas.addEventListener('wheel',e=>{e.preventDefault();editorScale=clamp(editorScale*(e.deltaY<0?1.1:.9),2,40);drawEditor();},{passive:false});
-$('stageSelect').addEventListener('change',e=>{currentRoundId=e.target.value;loadRoundToEditor();});
-['stageName','stagePhase','stageMode','stageTime','stageQualify'].forEach(id=>$(id).addEventListener('change',syncStageMeta));
-Object.keys(typeDefaults).forEach(()=>{});
-$('applyProps').onclick=applyProps;$('deleteObj').onclick=removeSelected;$('duplicateObj').onclick=duplicateSelected;$('rotateObj').onclick=()=>{const o=selectedObj();if(o){o.rotation=(o.rotation||0)+15;saveLocal();updateSelectedPanel();drawEditor();}};
-$('resetView').onclick=resetEditorView;$('newStage').onclick=newStage;$('importBtn').onclick=()=>$('fgrInput').click();$('fgrInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importFgr(f);e.target.value='';});$('exportOne').onclick=()=>exportFgr(false);$('exportAll').onclick=()=>exportFgr(true);
-$('moveStart').onclick=()=>{const o=selectedObj();if(o){getRound().spawn={x:o.x,y:o.y,z:o.z||0};saveLocal();drawEditor();}};$('moveGoal').onclick=()=>{const o=selectedObj();if(o&&o.type!=='goal'){o.type='goal';o.color=typeDefaults.goal.color;saveLocal();updateSelectedPanel();refreshObjectList();drawEditor();}};
-$('testPlay').onclick=()=>startMatch(true,$('testBots').checked,getRound());$('goPlay').onclick=goPlay;$('goEditor').onclick=goEditor;$('editorHome').onclick=()=>{saveLocal();showScreen(homeScreen);};$('gameExit').onclick=()=>showOverlay('MENU','ゲームを終了してトップ画面に戻る？','戻る','続ける',()=>{game.active=false;showScreen(homeScreen);$('touchHud').style.display='none';$('gameOverlay').classList.remove('show');},()=>$('gameOverlay').classList.remove('show'));
-// Main render loop: fixed-step physics keeps movement consistent across frame rates.
-function frame(now){if(!game.lastFrame)game.lastFrame=now;let dt=Math.min(.05,(now-game.lastFrame)/1000);game.lastFrame=now;if(game.status==='playing'){game.acc+=dt;let loops=0;while(game.acc>=FIXED&&loops<8){gameStep(FIXED);game.acc-=FIXED;loops++;}}if(gameScreen.classList.contains('active'))drawGame();if(editorScreen.classList.contains('active')){}requestAnimationFrame(frame);}
-loadLocal();if(!rounds.length)rounds=demoRounds();currentRoundId=rounds[0].id;buildTools();refreshStageSelect();loadRoundToEditor();resetEditorView();window.addEventListener('resize',()=>{if(editorScreen.classList.contains('active'))drawEditor();});requestAnimationFrame(frame);
+(() => {
+  'use strict';
+
+  const DB_NAME = 'html-local-library-v1';
+  const DB_VERSION = 2;
+  const MAX_FILES = 2500;
+  const MAX_FILE_SIZE = 80 * 1024 * 1024;
+  const MAX_TOTAL_SIZE = 160 * 1024 * 1024;
+  const MAX_ARCHIVE_SIZE = 512 * 1024 * 1024;
+  const BACKUP_ROOT = '__html_library_backup__/';
+  const BACKUP_MANIFEST = BACKUP_ROOT + 'manifest.json';
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $('fileInput');
+  const dropzone = $('dropzone');
+  const statusEl = $('status');
+  const projectList = $('projectList');
+  const emptyEl = $('empty');
+  const runner = $('runner');
+  const runnerFrame = $('runnerFrame');
+  const runnerLoading = $('runnerLoading');
+  let dbPromise;
+  let currentObjectUrls = [];
+  let wasFullscreen = false;
+  let importing = false;
+  let activeProjectId = null;
+  let activeStorageValues = Object.create(null);
+  let storageSaveTimer = null;
+  let runnerHistoryActive = false;
+  let runnerRunToken = 0;
+  let runnerLoadTimer = null;
+
+  function setStatus(message, type = '') {
+    statusEl.textContent = message;
+    statusEl.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains('projects')) {
+          database.createObjectStore('projects', { keyPath: 'id' });
+        }
+        if (!database.objectStoreNames.contains('files')) {
+          const store = database.createObjectStore('files', { keyPath: 'key' });
+          store.createIndex('projectId', 'projectId', { unique: false });
+        }
+        if (!database.objectStoreNames.contains('siteStorage')) {
+          database.createObjectStore('siteStorage', { keyPath: 'projectId' });
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('IndexedDBを開けなかったよ。'));
+      request.onblocked = () => reject(new Error('データベースが別のタブで使用中みたい。'));
+    });
+    return dbPromise;
+  }
+
+  function transactionDone(tx) {
+    return new Promise((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('保存に失敗したよ。'));
+      tx.onabort = () => reject(tx.error || new Error('保存が中断されたよ。'));
+    });
+  }
+
+  async function saveProject(project, entries) {
+    const database = await openDB();
+    const tx = database.transaction(['projects', 'files'], 'readwrite');
+    tx.objectStore('projects').put(project);
+    const fileStore = tx.objectStore('files');
+    for (const entry of entries) {
+      fileStore.put({
+        key: project.id + '::' + entry.path,
+        projectId: project.id,
+        path: entry.path,
+        blob: entry.blob,
+        size: entry.size,
+        type: entry.type
+      });
+    }
+    await transactionDone(tx);
+  }
+
+  async function getProjects() {
+    const database = await openDB();
+    return new Promise((resolve, reject) => {
+      const request = database.transaction('projects', 'readonly').objectStore('projects').getAll();
+      request.onsuccess = () => resolve((request.result || []).sort((a, b) => b.createdAt - a.createdAt));
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function getProjectById(projectId) {
+    const database = await openDB();
+    return new Promise((resolve, reject) => {
+      const request = database.transaction('projects', 'readonly').objectStore('projects').get(projectId);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function renameProject(projectId, newName) {
+    const database = await openDB();
+    const tx = database.transaction('projects', 'readwrite');
+    const store = tx.objectStore('projects');
+    const request = store.get(projectId);
+    request.onsuccess = () => {
+      const project = request.result;
+      if (!project) return;
+      project.name = newName;
+      store.put(project);
+    };
+    await transactionDone(tx);
+  }
+
+  async function getSiteStorage(projectId) {
+    const database = await openDB();
+    return new Promise((resolve, reject) => {
+      const request = database.transaction('siteStorage', 'readonly').objectStore('siteStorage').get(projectId);
+      request.onsuccess = () => resolve(request.result && request.result.values ? request.result.values : {});
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function saveSiteStorage(projectId, values) {
+    if (!projectId) return;
+    const database = await openDB();
+    const tx = database.transaction('siteStorage', 'readwrite');
+    tx.objectStore('siteStorage').put({ projectId, values, updatedAt: Date.now() });
+    await transactionDone(tx);
+  }
+
+  async function resetSiteStorage(projectId) {
+    const database = await openDB();
+    const tx = database.transaction('siteStorage', 'readwrite');
+    tx.objectStore('siteStorage').delete(projectId);
+    await transactionDone(tx);
+  }
+
+  async function getAllLibraryData() {
+    const database = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = database.transaction(['projects', 'files', 'siteStorage'], 'readonly');
+      const projectsReq = tx.objectStore('projects').getAll();
+      const filesReq = tx.objectStore('files').getAll();
+      const storageReq = tx.objectStore('siteStorage').getAll();
+      tx.oncomplete = () => resolve({
+        projects: projectsReq.result || [],
+        files: filesReq.result || [],
+        siteStorage: storageReq.result || []
+      });
+      tx.onerror = () => reject(tx.error || new Error('ライブラリの読み込みに失敗したよ。'));
+      tx.onabort = () => reject(tx.error || new Error('ライブラリの読み込みが中断されたよ。'));
+    });
+  }
+
+  async function clearAllLibrary() {
+    const database = await openDB();
+    const tx = database.transaction(['projects', 'files', 'siteStorage'], 'readwrite');
+    tx.objectStore('projects').clear();
+    tx.objectStore('files').clear();
+    tx.objectStore('siteStorage').clear();
+    await transactionDone(tx);
+  }
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function zipDosDateTime(date = new Date()) {
+    const year = Math.max(1980, date.getFullYear());
+    const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+    const dosDate = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+    return { dosTime, dosDate };
+  }
+
+  function createStoredZip(entries) {
+    if (entries.length > 65535) throw new Error('バックアップ内のファイル数が多すぎるよ。');
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let localOffset = 0;
+    let payloadTotal = 0;
+    const stamp = zipDosDateTime();
+    const u16 = (view, offset, value) => view.setUint16(offset, value, true);
+    const u32 = (view, offset, value) => view.setUint32(offset, value >>> 0, true);
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.path);
+      const data = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+      if (nameBytes.length > 65535 || data.length > 0xffffffff) throw new Error('ZIPに保存できない大きさのファイルがあるよ。');
+      const crc = crc32(data);
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      u32(lv, 0, 0x04034b50); u16(lv, 4, 20); u16(lv, 6, 0x0800); u16(lv, 8, 0);
+      u16(lv, 10, stamp.dosTime); u16(lv, 12, stamp.dosDate); u32(lv, 14, crc);
+      u32(lv, 18, data.length); u32(lv, 22, data.length); u16(lv, 26, nameBytes.length); u16(lv, 28, 0);
+      local.set(nameBytes, 30);
+      localParts.push(local, data);
+
+      const central = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(central.buffer);
+      u32(cv, 0, 0x02014b50); u16(cv, 4, 20); u16(cv, 6, 20); u16(cv, 8, 0x0800); u16(cv, 10, 0);
+      u16(cv, 12, stamp.dosTime); u16(cv, 14, stamp.dosDate); u32(cv, 16, crc);
+      u32(cv, 20, data.length); u32(cv, 24, data.length); u16(cv, 28, nameBytes.length);
+      u16(cv, 30, 0); u16(cv, 32, 0); u16(cv, 34, 0); u16(cv, 36, 0); u32(cv, 38, 0); u32(cv, 42, localOffset);
+      central.set(nameBytes, 46);
+      centralParts.push(central);
+      localOffset += local.length + data.length;
+      payloadTotal += data.length;
+      if (payloadTotal > MAX_ARCHIVE_SIZE) throw new Error('バックアップが大きすぎるよ（上限 ' + formatBytes(MAX_ARCHIVE_SIZE) + '）。');
+      if (localOffset > 0xffffffff) throw new Error('ZIP64が必要なサイズのバックアップには対応していないよ。');
+    }
+
+    const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+    if (centralSize > 0xffffffff || localOffset + centralSize > 0xffffffff) throw new Error('ZIP64が必要なサイズのバックアップには対応していないよ。');
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    u32(ev, 0, 0x06054b50); u16(ev, 4, 0); u16(ev, 6, 0); u16(ev, 8, entries.length); u16(ev, 10, entries.length);
+    u32(ev, 12, centralSize); u32(ev, 16, localOffset); u16(ev, 20, 0);
+    return new Blob([...localParts, ...centralParts, end], { type: 'application/zip' });
+  }
+
+  async function exportLibraryBackup() {
+    const data = await getAllLibraryData();
+    const storageById = new Map(data.siteStorage.map(item => [item.projectId, item.values || {}]));
+    const fileByProject = new Map();
+    for (const record of data.files) {
+      if (!fileByProject.has(record.projectId)) fileByProject.set(record.projectId, []);
+      fileByProject.get(record.projectId).push(record);
+    }
+    const manifest = { format: 'html-library-backup', version: 1, exportedAt: Date.now(), projects: [] };
+    const zipEntries = [];
+    let archiveIndex = 0;
+    for (const project of data.projects) {
+      const records = fileByProject.get(project.id) || [];
+      if (!records.length) continue;
+      archiveIndex++;
+      const archiveId = String(archiveIndex).padStart(5, '0');
+      const files = [];
+      for (const record of records) {
+        const cleanPath = safePath(record.path);
+        const archivePath = BACKUP_ROOT + 'projects/' + archiveId + '/files/' + cleanPath;
+        const bytes = new Uint8Array(await record.blob.arrayBuffer());
+        zipEntries.push({ path: archivePath, data: bytes });
+        files.push({ path: cleanPath, archivePath, size: bytes.length, type: record.type || guessMime(cleanPath) });
+      }
+      manifest.projects.push({
+        archiveId,
+        project: {
+          name: String(project.name || 'Untitled'), originalName: String(project.originalName || project.name || 'backup'),
+          entryPath: safePath(project.entryPath), createdAt: Number(project.createdAt) || Date.now(),
+          fileCount: files.length, totalSize: files.reduce((sum, item) => sum + item.size, 0), kind: project.kind === 'ZIP' ? 'ZIP' : 'HTML'
+        },
+        storage: normalizeStorageValues(storageById.get(project.id) || {}),
+        files
+      });
+    }
+    const manifestBytes = new TextEncoder().encode(JSON.stringify(manifest));
+    zipEntries.unshift({ path: BACKUP_MANIFEST, data: manifestBytes });
+    if (zipEntries.length > MAX_FILES) throw new Error('バックアップ内のファイル数が上限を超えているよ（' + MAX_FILES + '件）。');
+    const blob = createStoredZip(zipEntries);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date();
+    const stamp = [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0'), '-', String(date.getHours()).padStart(2,'0'), String(date.getMinutes()).padStart(2,'0')].join('');
+    a.href = url; a.download = 'html-library-backup-' + stamp + '.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return { projectCount: manifest.projects.length, fileCount: zipEntries.length - 1, size: blob.size };
+  }
+
+  async function importLibraryBackup(extracted, manifest) {
+    if (!manifest || manifest.format !== 'html-library-backup' || manifest.version !== 1 || !Array.isArray(manifest.projects)) {
+      throw new Error('このバックアップ形式には対応していないよ。');
+    }
+    if (manifest.projects.length > MAX_FILES) throw new Error('バックアップ内のサイト数が多すぎるよ。');
+    const extractedByPath = new Map(extracted.map(item => [safePath(item.path), item]));
+    const prepared = [];
+    let totalFiles = 0;
+    let totalBytes = 0;
+    for (const saved of manifest.projects) {
+      const meta = saved && saved.project;
+      if (!meta || !Array.isArray(saved.files) || !saved.files.length) continue;
+      const id = makeId();
+      const entries = [];
+      for (const file of saved.files) {
+        const originalPath = safePath(file.path);
+        const archivePath = safePath(file.archivePath);
+        const item = extractedByPath.get(archivePath);
+        if (!originalPath || !archivePath || !item) throw new Error('バックアップ内のファイルが見つからないよ：' + (file.path || '不明'));
+        if (item.data.byteLength > MAX_FILE_SIZE) throw new Error('大きすぎるファイルが含まれているよ：' + originalPath);
+        totalFiles++;
+        totalBytes += item.data.byteLength;
+        if (totalFiles > MAX_FILES || totalBytes > MAX_ARCHIVE_SIZE) throw new Error('バックアップの容量またはファイル数が上限を超えているよ。');
+        entries.push({
+          key: id + '::' + originalPath, projectId: id, path: originalPath,
+          blob: new Blob([item.data], { type: file.type || guessMime(originalPath) }),
+          size: item.data.byteLength, type: file.type || guessMime(originalPath)
+        });
+      }
+      const entryPath = safePath(meta.entryPath);
+      if (!entries.some(item => item.path === entryPath)) throw new Error('起動ファイルが含まれていないサイトがあるよ：' + (meta.name || '名称不明'));
+      const project = {
+        id, name: String(meta.name || 'Restored site').slice(0, 120),
+        originalName: String(meta.originalName || meta.name || 'backup'), entryPath,
+        createdAt: Number(meta.createdAt) || Date.now(), fileCount: entries.length,
+        totalSize: entries.reduce((sum, item) => sum + item.size, 0), kind: meta.kind === 'ZIP' ? 'ZIP' : 'HTML'
+      };
+      const storage = normalizeStorageValues(saved.storage || {});
+      prepared.push({ project, entries, storage });
+    }
+    if (!prepared.length) throw new Error('追加できるサイトがバックアップ内に見つからなかったよ。');
+
+    const database = await openDB();
+    const tx = database.transaction(['projects', 'files', 'siteStorage'], 'readwrite');
+    const projectsStore = tx.objectStore('projects');
+    const filesStore = tx.objectStore('files');
+    const storageStore = tx.objectStore('siteStorage');
+    for (const item of prepared) {
+      projectsStore.put(item.project);
+      for (const file of item.entries) filesStore.put(file);
+      storageStore.put({ projectId: item.project.id, values: item.storage, updatedAt: Date.now() });
+    }
+    await transactionDone(tx);
+    return { projectCount: prepared.length, fileCount: totalFiles };
+  }
+
+  function normalizeStorageValues(values) {
+    const clean = Object.create(null);
+    if (!values || typeof values !== 'object' || Array.isArray(values)) return clean;
+    let size = 0;
+    for (const [key, value] of Object.entries(values)) {
+      const k = String(key);
+      const v = String(value);
+      size += (k.length + v.length) * 2;
+      if (size > 4 * 1024 * 1024) throw new Error('サイトデータが大きすぎるため保存できないよ（約4MBまで）。');
+      clean[k] = v;
+    }
+    return clean;
+  }
+
+  function scheduleStorageSave() {
+    if (!activeProjectId) return;
+    if (storageSaveTimer) clearTimeout(storageSaveTimer);
+    const projectId = activeProjectId;
+    const values = { ...activeStorageValues };
+    storageSaveTimer = setTimeout(() => {
+      storageSaveTimer = null;
+      saveSiteStorage(projectId, values).catch(error => {
+        console.warn('サイトデータの保存に失敗:', error);
+      });
+    }, 180);
+  }
+
+  async function flushActiveStorage() {
+    if (!activeProjectId) return;
+    const projectId = activeProjectId;
+    const values = { ...activeStorageValues };
+    if (storageSaveTimer) clearTimeout(storageSaveTimer);
+    storageSaveTimer = null;
+    await saveSiteStorage(projectId, values);
+  }
+
+  async function getProjectFiles(projectId) {
+    const database = await openDB();
+    return new Promise((resolve, reject) => {
+      const store = database.transaction('files', 'readonly').objectStore('files').index('projectId');
+      const request = store.getAll(IDBKeyRange.only(projectId));
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function deleteProject(projectId) {
+    const database = await openDB();
+    const tx = database.transaction(['projects', 'files', 'siteStorage'], 'readwrite');
+    tx.objectStore('projects').delete(projectId);
+    tx.objectStore('siteStorage').delete(projectId);
+    const index = tx.objectStore('files').index('projectId');
+    const request = index.openCursor(IDBKeyRange.only(projectId));
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (cursor) { cursor.delete(); cursor.continue(); }
+    };
+    await transactionDone(tx);
+  }
+
+  function makeId() {
+    if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function safePath(path) {
+    const parts = String(path).replace(/\\/g, '/').split('/');
+    const out = [];
+    for (const part of parts) {
+      if (!part || part === '.') continue;
+      if (part === '..') { if (out.length) out.pop(); continue; }
+      out.push(part);
+    }
+    return out.join('/');
+  }
+
+  function decodeZipName(bytes, utf8) {
+    try {
+      return new TextDecoder(utf8 ? 'utf-8' : 'shift_jis').decode(bytes);
+    } catch (_) {
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+  }
+
+  async function inflateRaw(compressed) {
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('このブラウザはZIPの展開に対応していないみたい。最新版のSafari / Chrome / Edgeで試してね。');
+    }
+    let stream;
+    try { stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw')); }
+    catch (error) { throw new Error('ZIPの圧縮形式に対応していないよ：' + (error.message || error)); }
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function readZip(arrayBuffer, onProgress) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const view = new DataView(arrayBuffer);
+    const min = Math.max(0, bytes.length - 22 - 65535);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= min; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('ZIPの終端情報が見つからないよ。壊れたZIPかもしれない。');
+    const diskNo = view.getUint16(eocd + 4, true);
+    const centralDisk = view.getUint16(eocd + 6, true);
+    const entriesOnDisk = view.getUint16(eocd + 8, true);
+    const totalEntries = view.getUint16(eocd + 10, true);
+    const centralSize = view.getUint32(eocd + 12, true);
+    const centralOffset = view.getUint32(eocd + 16, true);
+    if (diskNo !== 0 || centralDisk !== 0 || entriesOnDisk !== totalEntries) throw new Error('分割ZIPには対応していないよ。');
+    if (totalEntries === 0xffff || centralOffset === 0xffffffff || centralSize === 0xffffffff) throw new Error('ZIP64形式にはまだ対応していないよ。');
+    if (totalEntries > MAX_FILES) throw new Error('ファイル数が多すぎるよ（上限 ' + MAX_FILES + ' 件）。');
+
+    const files = [];
+    let offset = centralOffset;
+    let totalSize = 0;
+    for (let i = 0; i < totalEntries; i++) {
+      if (offset + 46 > bytes.length || view.getUint32(offset, true) !== 0x02014b50) {
+        throw new Error('ZIPのファイル一覧を読み取れなかったよ。');
+      }
+      const flags = view.getUint16(offset + 8, true);
+      const method = view.getUint16(offset + 10, true);
+      const compressedSize = view.getUint32(offset + 20, true);
+      const uncompressedSize = view.getUint32(offset + 24, true);
+      const nameLength = view.getUint16(offset + 28, true);
+      const extraLength = view.getUint16(offset + 30, true);
+      const commentLength = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true);
+      const nameBytes = bytes.slice(offset + 46, offset + 46 + nameLength);
+      const originalPath = decodeZipName(nameBytes, !!(flags & 0x0800));
+      const path = safePath(originalPath);
+      offset += 46 + nameLength + extraLength + commentLength;
+      if (!path || originalPath.endsWith('/') || originalPath.endsWith('\\')) continue;
+      if (flags & 1) throw new Error('暗号化されたZIPには対応していないよ：' + path);
+      if (compressedSize === 0xffffffff || uncompressedSize === 0xffffffff || localOffset === 0xffffffff) {
+        throw new Error('ZIP64形式のファイルには対応していないよ：' + path);
+      }
+      if (uncompressedSize > MAX_FILE_SIZE) throw new Error('大きすぎるファイルが含まれているよ：' + path);
+      totalSize += uncompressedSize;
+      if (totalSize > MAX_ARCHIVE_SIZE) throw new Error('ZIPの展開サイズが大きすぎるよ（上限 ' + formatBytes(MAX_ARCHIVE_SIZE) + '）。');
+
+      if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) {
+        throw new Error('ZIP内のファイルデータを読めなかったよ：' + path);
+      }
+      const localNameLength = view.getUint16(localOffset + 26, true);
+      const localExtraLength = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+      const dataEnd = dataStart + compressedSize;
+      if (dataEnd > bytes.length) throw new Error('ファイルデータが途中で切れているよ：' + path);
+      const compressed = bytes.slice(dataStart, dataEnd);
+      let data;
+      if (method === 0) data = compressed;
+      else if (method === 8) data = await inflateRaw(compressed);
+      else throw new Error('未対応のZIP圧縮方式 (' + method + ')：' + path);
+      if (data.byteLength !== uncompressedSize) throw new Error('展開後のサイズが一致しないよ：' + path);
+      files.push({ path, data, size: data.byteLength, type: guessMime(path) });
+      if (onProgress) onProgress(i + 1, totalEntries);
+    }
+    return files;
+  }
+
+  function guessMime(path) {
+    const ext = (path.split('.').pop() || '').toLowerCase();
+    const map = {
+      html:'text/html', htm:'text/html', css:'text/css', js:'text/javascript', mjs:'text/javascript',
+      json:'application/json', txt:'text/plain', xml:'application/xml', svg:'image/svg+xml',
+      png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', webp:'image/webp', avif:'image/avif',
+      ico:'image/x-icon', bmp:'image/bmp', mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', mp4:'video/mp4',
+      webm:'video/webm', pdf:'application/pdf', woff:'font/woff', woff2:'font/woff2', ttf:'font/ttf', otf:'font/otf',
+      wasm:'application/wasm', glb:'model/gltf-binary', gltf:'model/gltf+json', bin:'application/octet-stream'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
+  async function importFile(file) {
+    if (importing) return;
+    importing = true;
+    $('pickBtn').disabled = true;
+    try {
+      const lower = file.name.toLowerCase();
+      let entries = [];
+      let entryPath = '';
+      let projectName = file.name.replace(/\.(html?|zip)$/i, '') || 'Untitled';
+      if (lower.endsWith('.html') || lower.endsWith('.htm') || file.type === 'text/html') {
+        if (file.size > MAX_FILE_SIZE) throw new Error('HTMLファイルが大きすぎるよ（上限 ' + formatBytes(MAX_FILE_SIZE) + '）。');
+        entryPath = safePath(file.name) || 'index.html';
+        entries = [{ path: entryPath, blob: file, size: file.size, type: 'text/html' }];
+      } else if (lower.endsWith('.zip') || file.type.includes('zip')) {
+        setStatus('ZIPを展開中…');
+        const extracted = await readZip(await file.arrayBuffer(), (n, total) => setStatus('ZIPを展開中… ' + n + ' / ' + total));
+        if (!extracted.length) throw new Error('ZIPの中にファイルが見つからなかったよ。');
+        const backupManifestFile = extracted.find(item => safePath(item.path) === BACKUP_MANIFEST);
+        if (backupManifestFile) {
+          setStatus('バックアップを確認中…');
+          let manifest;
+          try { manifest = JSON.parse(new TextDecoder('utf-8').decode(backupManifestFile.data)); }
+          catch (_) { throw new Error('バックアップの管理情報を読み取れなかったよ。'); }
+          const result = await importLibraryBackup(extracted, manifest);
+          await renderLibrary();
+          setStatus('バックアップを追加したよ：' + result.projectCount + ' サイト / ' + result.fileCount + ' ファイル', 'success');
+          return;
+        }
+        const siteArchiveSize = extracted.reduce((sum, item) => sum + item.size, 0);
+        if (siteArchiveSize > MAX_TOTAL_SIZE) throw new Error('サイトZIPの展開サイズが大きすぎるよ（上限 ' + formatBytes(MAX_TOTAL_SIZE) + '）。');
+        const candidates = extracted.filter(item => /(^|\/)index\.html?$/i.test(item.path));
+        if (!candidates.length) throw new Error('ZIP内に index.html（または index.htm）が見つからないよ。');
+        candidates.sort((a, b) => a.path.split('/').length - b.path.split('/').length);
+        entryPath = candidates[0].path;
+        entries = extracted.map(item => ({
+          path: item.path,
+          blob: new Blob([item.data], { type: item.type }),
+          size: item.size,
+          type: item.type
+        }));
+      } else {
+        throw new Error('HTMLまたはZIPファイルを選択してね。');
+      }
+
+      const totalSize = entries.reduce((sum, item) => sum + item.size, 0);
+      const project = {
+        id: makeId(), name: projectName, originalName: file.name, entryPath,
+        createdAt: Date.now(), fileCount: entries.length, totalSize,
+        kind: lower.endsWith('.zip') ? 'ZIP' : 'HTML'
+      };
+      setStatus('端末内のライブラリに保存中…');
+      await saveProject(project, entries);
+      await renderLibrary();
+      setStatus('追加できたよ：' + project.name + '（' + entries.length + ' ファイル）', 'success');
+    } catch (error) {
+      console.error(error);
+      setStatus(error && error.message ? error.message : '追加に失敗したよ。', 'error');
+    } finally {
+      importing = false;
+      $('pickBtn').disabled = false;
+      fileInput.value = '';
+    }
+  }
+
+  async function renderLibrary() {
+    const projects = await getProjects();
+    $('count').textContent = projects.length + ' 件';
+    emptyEl.classList.toggle('hidden', projects.length > 0);
+    projectList.innerHTML = '';
+    for (const project of projects) {
+      const row = document.createElement('article');
+      row.className = 'project';
+      const icon = document.createElement('div');
+      icon.className = 'file-icon';
+      icon.textContent = project.kind === 'ZIP' ? 'ZIP' : 'HTML';
+      const info = document.createElement('div');
+      info.className = 'project-info';
+      const name = document.createElement('button');
+      name.type = 'button';
+      name.className = 'project-name-btn';
+      name.textContent = project.name;
+      name.title = 'タップして名称変更';
+      name.setAttribute('aria-label', project.name + ' の名称を変更');
+      name.addEventListener('click', () => beginRename(project, name));
+      const meta = document.createElement('div');
+      meta.className = 'project-meta';
+      const date = new Date(project.createdAt).toLocaleString('ja-JP');
+      meta.textContent = project.entryPath + ' ・ ' + project.fileCount + ' ファイル ・ ' + formatBytes(project.totalSize) + ' ・ ' + date;
+      info.append(name, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'project-actions';
+      const run = document.createElement('button');
+      run.type = 'button'; run.className = 'primary'; run.textContent = '実行';
+      run.addEventListener('click', () => runProject(project));
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'secondary'; more.textContent = 'その他…';
+      more.setAttribute('aria-expanded', 'false');
+      const menu = document.createElement('div');
+      menu.className = 'more-menu';
+      const reset = document.createElement('button');
+      reset.type = 'button'; reset.className = 'menu-item'; reset.textContent = 'サイトデータをリセット';
+      reset.addEventListener('click', async () => {
+        closeProjectMenu(menu, more);
+        if (!confirm('「' + project.name + '」の保存データ（localStorage）をリセットする？\nHTMLファイル自体は削除されないよ。')) return;
+        try {
+          await resetSiteStorage(project.id);
+          setStatus('「' + project.name + '」のサイトデータをリセットしたよ。', 'success');
+        } catch (error) {
+          setStatus(error.message || 'リセットできなかったよ。', 'error');
+        }
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'menu-item danger'; remove.textContent = 'ライブラリから削除';
+      remove.addEventListener('click', async () => {
+        closeProjectMenu(menu, more);
+        if (!confirm('「' + project.name + '」をライブラリと保存データごと削除する？')) return;
+        try {
+          await deleteProject(project.id);
+          await renderLibrary();
+          setStatus('削除したよ。', 'success');
+        } catch (error) { setStatus(error.message || '削除できなかったよ。', 'error'); }
+      });
+      menu.append(reset, remove);
+      more.addEventListener('click', () => {
+        const willOpen = !menu.classList.contains('open');
+        closeAllProjectMenus();
+        if (willOpen) {
+          const rect = more.getBoundingClientRect();
+          if (window.innerHeight - rect.bottom < 150 && rect.top > 150) menu.classList.add('up');
+          else menu.classList.remove('up');
+          menu.classList.add('open');
+          more.setAttribute('aria-expanded', 'true');
+        }
+      });
+      actions.append(run, more, menu);
+      row.append(icon, info, actions);
+      projectList.append(row);
+    }
+  }
+
+  function beginRename(project, nameButton) {
+    if (!nameButton.isConnected) return;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'rename-input';
+    input.value = project.name;
+    input.maxLength = 120;
+    input.setAttribute('aria-label', 'サイト名');
+    nameButton.replaceWith(input);
+    input.focus();
+    input.select();
+    let finished = false;
+    const finish = async (save) => {
+      if (finished) return;
+      finished = true;
+      const nextName = input.value.trim();
+      if (!save || !nextName || nextName === project.name) {
+        await renderLibrary();
+        return;
+      }
+      try {
+        await renameProject(project.id, nextName);
+        await renderLibrary();
+        setStatus('名称を「' + nextName + '」に変更したよ。', 'success');
+      } catch (error) {
+        await renderLibrary();
+        setStatus(error.message || '名称を変更できなかったよ。', 'error');
+      }
+    };
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); finish(true); }
+      if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', () => finish(true));
+  }
+
+  function closeProjectMenu(menu, button) {
+    menu.classList.remove('open');
+    button.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeAllProjectMenus() {
+    projectList.querySelectorAll('.more-menu.open').forEach(menu => {
+      menu.classList.remove('open');
+      const button = menu.parentElement && menu.parentElement.querySelector('button[aria-expanded]');
+      if (button) button.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function isExternalReference(value) {
+    const v = String(value || '').trim();
+    return !v || v.startsWith('#') || /^(?:data:|blob:|https?:|file:|javascript:|mailto:|tel:|\/\/)/i.test(v);
+  }
+
+  function resolveLocalPath(fromPath, reference) {
+    const raw = String(reference || '').trim().replace(/^['"]|['"]$/g, '');
+    if (isExternalReference(raw)) return null;
+    const clean = raw.split('#')[0].split('?')[0];
+    if (!clean) return fromPath;
+    try {
+      const base = 'https://local.invalid/' + fromPath.split('/').slice(0, -1).join('/') + '/';
+      const url = new URL(clean, base);
+      if (url.origin !== 'https://local.invalid') return null;
+      return safePath(decodeURIComponent(url.pathname.replace(/^\//, '')));
+    } catch (_) { return null; }
+  }
+
+  async function replaceAsync(source, regex, replacer) {
+    const matches = [...source.matchAll(regex)];
+    if (!matches.length) return source;
+    let result = '';
+    let last = 0;
+    for (const match of matches) {
+      result += source.slice(last, match.index);
+      result += await replacer(match);
+      last = match.index + match[0].length;
+    }
+    return result + source.slice(last);
+  }
+
+  async function buildProjectDocument(project, fileRecords, savedStorage) {
+    const files = new Map(fileRecords.map(item => [safePath(item.path), item]));
+    const rawUrlCache = new Map();
+    const cssUrlCache = new Map();
+
+    const rememberUrl = (blob) => {
+      const url = URL.createObjectURL(blob);
+      currentObjectUrls.push(url);
+      return url;
+    };
+
+    async function assetUrl(path) {
+      const clean = safePath(path);
+      const record = files.get(clean);
+      if (!record) return null;
+      if (/\.css$/i.test(clean) || record.type === 'text/css') {
+        if (cssUrlCache.has(clean)) return cssUrlCache.get(clean);
+        const promise = (async () => {
+          const text = await record.blob.text();
+          const css = await rewriteCss(text, clean);
+          return rememberUrl(new Blob([css], { type: 'text/css;charset=utf-8' }));
+        })();
+        cssUrlCache.set(clean, promise);
+        return promise;
+      }
+      if (rawUrlCache.has(clean)) return rawUrlCache.get(clean);
+      const url = rememberUrl(record.blob);
+      rawUrlCache.set(clean, url);
+      return url;
+    }
+
+    async function rewriteCss(cssText, cssPath) {
+      let css = String(cssText);
+      css = await replaceAsync(css, /@import\s+(?!url\s*\()(["'])([^"']+)\1/gi, async match => {
+        const local = resolveLocalPath(cssPath, match[2]);
+        if (!local || !files.has(local)) return match[0];
+        const url = await assetUrl(local);
+        return url ? '@import url("' + url + '")' : match[0];
+      });
+      css = await replaceAsync(css, /url\(\s*(?:(["'])(.*?)\1|([^)]*?))\s*\)/gi, async match => {
+        const reference = (match[2] !== undefined ? match[2] : match[3] || '').trim();
+        if (isExternalReference(reference)) return match[0];
+        const local = resolveLocalPath(cssPath, reference);
+        if (!local || !files.has(local)) return 'url("data:,")';
+        const url = await assetUrl(local);
+        return url ? 'url("' + url + '")' : 'url("data:,")';
+      });
+      return css;
+    }
+
+    const entryRecord = files.get(safePath(project.entryPath));
+    if (!entryRecord) throw new Error('起動ファイルが見つからないよ。ライブラリに追加し直してね。');
+    let html = await entryRecord.blob.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+
+    // 通信を遮断するCSPは追加しない。元HTMLのbase要素も維持する。
+    if (!doc.head) doc.documentElement.insertBefore(doc.createElement('head'), doc.body || null);
+
+    const attrNames = ['src', 'href', 'poster', 'data', 'xlink:href'];
+    for (const element of [...doc.querySelectorAll('*')]) {
+      for (const attr of attrNames) {
+        if (!element.hasAttribute(attr)) continue;
+        const value = element.getAttribute(attr);
+        if (isExternalReference(value)) continue;
+        const local = resolveLocalPath(project.entryPath, value);
+        if (!local) continue;
+        if (!files.has(local)) {
+          // ページ内アンカーや仮想パスはそのまま。存在しない外部ファイルだけ無効化。
+          if (/\.(?:css|js|mjs|png|jpe?g|gif|svg|webp|woff2?|ttf|otf|mp3|mp4|webm|json|wasm)(?:$|[?#])/i.test(value)) {
+            element.setAttribute(attr, 'data:,');
+          }
+          continue;
+        }
+        const url = await assetUrl(local);
+        if (url) element.setAttribute(attr, url);
+      }
+      if (element.hasAttribute('srcset')) {
+        const srcset = element.getAttribute('srcset');
+        const pieces = srcset.split(',').map(s => s.trim()).filter(Boolean);
+        const rewritten = [];
+        for (const piece of pieces) {
+          const bits = piece.split(/\s+/);
+          const local = resolveLocalPath(project.entryPath, bits[0]);
+          if (local && files.has(local)) {
+            const url = await assetUrl(local);
+            if (url) bits[0] = url;
+          }
+          rewritten.push(bits.join(' '));
+        }
+        element.setAttribute('srcset', rewritten.join(', '));
+      }
+      if (element.hasAttribute('style')) {
+        element.setAttribute('style', await rewriteCss(element.getAttribute('style'), project.entryPath));
+      }
+      if (element.tagName.toLowerCase() === 'style') {
+        element.textContent = await rewriteCss(element.textContent, project.entryPath);
+      }
+    }
+
+    if (!doc.querySelector('meta[name="viewport"]')) {
+      const viewport = doc.createElement('meta');
+      viewport.name = 'viewport'; viewport.content = 'width=device-width,initial-scale=1,viewport-fit=cover';
+      doc.head.appendChild(viewport);
+    }
+    const storageBootstrap = doc.createElement('script');
+    const storageSeed = JSON.stringify(savedStorage || {}).replace(/</g, '\\u003c');
+    const projectToken = JSON.stringify(project.id).replace(/</g, '\\u003c');
+    storageBootstrap.textContent = "(()=>{const projectId=" + projectToken + ";const data=Object.assign(Object.create(null)," + storageSeed + ");const report=(kind,message)=>{try{parent.postMessage({__htmlLibraryRuntimeError:true,projectId,kind,message:String(message||'Unknown error').slice(0,700)},'*')}catch(e){}};addEventListener('error',event=>report('error',event.message||event.error&&event.error.message||'Script error'));addEventListener('unhandledrejection',event=>{const reason=event.reason;report('rejection',reason&& (reason.stack||reason.message)||reason)});document.addEventListener('DOMContentLoaded',()=>{try{parent.postMessage({__htmlLibraryDomReady:true,projectId},'*')}catch(e){}},{once:true});const notify=()=>{try{parent.postMessage({__htmlLibraryStorageBridge:true,projectId,values:data},'*')}catch(e){}};const base={get length(){return Object.keys(data).length},key(index){const keys=Object.keys(data);return Number.isInteger(Number(index))&&Number(index)>=0?keys[Number(index)]??null:null},getItem(key){const k=String(key);return Object.prototype.hasOwnProperty.call(data,k)?data[k]:null},setItem(key,value){data[String(key)]=String(value);notify()},removeItem(key){delete data[String(key)];notify()},clear(){for(const key of Object.keys(data))delete data[key];notify()}};const storage=new Proxy(base,{get(target,key,receiver){if(typeof key==='string'&&Object.prototype.hasOwnProperty.call(data,key)&&!(key in target))return data[key];const value=Reflect.get(target,key,receiver);return typeof value==='function'?value.bind(target):value},set(target,key,value,receiver){if(typeof key==='string'&&!(key in target)){data[key]=String(value);notify();return true}return Reflect.set(target,key,value,receiver)},deleteProperty(target,key){if(typeof key==='string'&&Object.prototype.hasOwnProperty.call(data,key)){delete data[key];notify();return true}return Reflect.deleteProperty(target,key)},ownKeys(target){return [...new Set([...Reflect.ownKeys(target),...Object.keys(data)])]},getOwnPropertyDescriptor(target,key){if(typeof key==='string'&&Object.prototype.hasOwnProperty.call(data,key)&&!(key in target))return {configurable:true,enumerable:true,writable:true,value:data[key]};return Reflect.getOwnPropertyDescriptor(target,key)}});try{Object.defineProperty(window,'localStorage',{configurable:true,enumerable:true,value:storage})}catch(e){try{window.localStorage=storage}catch(_){}}window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){try{parent.postMessage({__htmlLibraryExitRequest:true,projectId},'*')}catch(_){}}});})();";
+    doc.head.insertBefore(storageBootstrap, doc.head.firstChild);
+
+    return '<!doctype html>\n' + doc.documentElement.outerHTML;
+  }
+
+  async function runProject(project) {
+    const priorClose = closeRunner(false);
+    const runToken = runnerRunToken;
+    runner.classList.add('active');
+    runnerLoading.classList.remove('off');
+    runnerLoading.textContent = '読み込み中…';
+    wasFullscreen = false;
+
+    // ブラウザの「戻る」でも実行画面を閉じられるように履歴を1段追加。
+    try {
+      history.pushState({ __htmlLibraryRunner: true }, '', location.pathname + location.search + '#html-runner');
+      runnerHistoryActive = true;
+    } catch (_) { runnerHistoryActive = false; }
+
+    // Fullscreen APIはユーザーのタップ直後に呼び出す。
+    if (typeof runner.requestFullscreen === 'function') {
+      try {
+        const request = runner.requestFullscreen({ navigationUI: 'hide' });
+        if (request && typeof request.then === 'function') {
+          request.then(() => { if (runToken === runnerRunToken) wasFullscreen = runner.classList.contains('active'); }).catch(() => {
+            if (runToken === runnerRunToken) setStatus('このブラウザでは完全な全画面表示が許可されなかったよ。戻る操作で終了できるよ。', 'error');
+          });
+        }
+      } catch (_) {
+        setStatus('このブラウザでは完全な全画面表示が使えなかったよ。戻る操作で終了できるよ。', 'error');
+      }
+    } else {
+      setStatus('このブラウザは全画面APIに非対応。戻る操作で終了できるよ。', 'error');
+    }
+
+    try {
+      await priorClose;
+      if (runToken !== runnerRunToken) return;
+      currentObjectUrls.forEach(url => URL.revokeObjectURL(url));
+      currentObjectUrls = [];
+      const records = await getProjectFiles(project.id);
+      const savedStorage = await getSiteStorage(project.id);
+      if (runToken !== runnerRunToken) return;
+      activeProjectId = project.id;
+      activeStorageValues = normalizeStorageValues(savedStorage);
+      const srcdoc = await buildProjectDocument(project, records, activeStorageValues);
+      if (runToken !== runnerRunToken) return;
+      if (typeof srcdoc !== 'string' || !srcdoc.trim()) {
+        throw new Error('実行用HTMLを作成できなかったよ。ファイルをもう一度追加してみてね。');
+      }
+
+      // onloadをsrcdoc設定より先に登録する。高速なページでloadイベントを取り逃す競合を防ぐ。
+      runnerFrame.onload = () => {
+        if (runToken !== runnerRunToken || !runner.classList.contains('active')) return;
+        if (runnerLoadTimer) clearTimeout(runnerLoadTimer);
+        runnerLoadTimer = null;
+        runnerLoading.classList.add('off');
+      };
+      runnerFrame.onerror = () => {
+        if (runToken !== runnerRunToken || !runner.classList.contains('active')) return;
+        if (runnerLoadTimer) clearTimeout(runnerLoadTimer);
+        runnerLoadTimer = null;
+        runnerLoading.textContent = 'ページの読み込みに失敗したよ。もう一度実行してみてね。';
+      };
+      runnerLoadTimer = setTimeout(() => {
+        if (runToken !== runnerRunToken || !runner.classList.contains('active')) return;
+        runnerLoadTimer = null;
+        runnerLoading.textContent = '読み込みが完了しないみたい。ネットワークやページ内のスクリプトを確認してね。';
+      }, 20000);
+      runnerFrame.srcdoc = srcdoc;
+    } catch (error) {
+      if (runToken !== runnerRunToken) return;
+      console.error(error);
+      runnerLoading.textContent = '起動できなかったよ：' + (error.message || error);
+      setStatus(error.message || '実行に失敗したよ。', 'error');
+    }
+  }
+
+  function closeRunner(leaveFullscreen = true, popHistory = true) {
+    const flush = flushActiveStorage().catch(error => console.warn('サイトデータの保存に失敗:', error));
+    runnerRunToken++;
+    if (runnerLoadTimer) clearTimeout(runnerLoadTimer);
+    runnerLoadTimer = null;
+    runnerFrame.onload = null;
+    runnerFrame.onerror = null;
+    activeProjectId = null;
+    activeStorageValues = Object.create(null);
+    runner.classList.remove('active');
+    runnerLoading.classList.remove('off');
+    runnerLoading.textContent = '読み込み中…';
+    runnerFrame.srcdoc = '';
+    currentObjectUrls.forEach(url => URL.revokeObjectURL(url));
+    currentObjectUrls = [];
+    if (leaveFullscreen && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    wasFullscreen = false;
+    if (popHistory && runnerHistoryActive) {
+      runnerHistoryActive = false;
+      history.back();
+    }
+    return flush;
+  }
+
+  window.addEventListener('message', event => {
+    const data = event.data;
+    if (!runnerFrame.contentWindow || event.source !== runnerFrame.contentWindow) return;
+    if (!data || data.projectId !== activeProjectId) return;
+    if (data.__htmlLibraryDomReady === true) {
+      if (runnerLoadTimer) clearTimeout(runnerLoadTimer);
+      runnerLoadTimer = null;
+      runnerLoading.classList.add('off');
+      return;
+    }
+    if (data.__htmlLibraryRuntimeError === true) {
+      console.warn('実行中のページでJavaScriptエラー:', data.kind, data.message);
+      setStatus('実行ページ内のJavaScriptエラー (' + data.kind + '): ' + String(data.message || '').slice(0, 180), 'error');
+      return;
+    }
+    if (data.__htmlLibraryExitRequest === true) {
+      closeRunner(true, true);
+      return;
+    }
+    if (data.__htmlLibraryStorageBridge !== true) return;
+    try {
+      activeStorageValues = normalizeStorageValues(data.values);
+      scheduleStorageSave();
+    } catch (error) {
+      console.warn(error);
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    if (runner.classList.contains('active') && runnerHistoryActive) {
+      runnerHistoryActive = false;
+      closeRunner(false, false);
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && wasFullscreen && runner.classList.contains('active')) {
+      closeRunner(false, true);
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeAllProjectMenus();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!event.target.closest('.project-actions')) closeAllProjectMenus();
+  });
+
+  const privacyModal = $('privacyModal');
+  const privacyInfoBtn = $('privacyInfoBtn');
+  function closePrivacyModal() {
+    privacyModal.hidden = true;
+    privacyInfoBtn.setAttribute('aria-expanded', 'false');
+  }
+  privacyInfoBtn.addEventListener('click', () => {
+    privacyModal.hidden = false;
+    privacyInfoBtn.setAttribute('aria-expanded', 'true');
+    $('privacyModalOk').focus();
+  });
+  $('privacyModalClose').addEventListener('click', closePrivacyModal);
+  $('privacyModalOk').addEventListener('click', closePrivacyModal);
+  privacyModal.addEventListener('click', event => { if (event.target === privacyModal) closePrivacyModal(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !privacyModal.hidden) closePrivacyModal(); });
+
+  $('exportBackupBtn').addEventListener('click', async () => {
+    const button = $('exportBackupBtn');
+    button.disabled = true;
+    try {
+      setStatus('ライブラリとサイトデータをバックアップ中…');
+      const result = await exportLibraryBackup();
+      setStatus('バックアップをダウンロードしたよ：' + result.projectCount + ' サイト / ' + formatBytes(result.size), 'success');
+    } catch (error) {
+      console.error(error);
+      setStatus(error.message || 'バックアップを書き出せなかったよ。', 'error');
+    } finally { button.disabled = false; }
+  });
+  $('importBackupBtn').addEventListener('click', () => $('backupInput').click());
+  $('backupInput').addEventListener('change', async () => {
+    const file = $('backupInput').files && $('backupInput').files[0];
+    if (!file) return;
+    const button = $('importBackupBtn');
+    button.disabled = true;
+    try { await importFile(file); }
+    finally { button.disabled = false; $('backupInput').value = ''; }
+  });
+  $('clearLibraryBtn').addEventListener('click', async () => {
+    const projects = await getProjects();
+    if (!projects.length) { setStatus('削除するライブラリはないよ。'); return; }
+    if (!confirm('ライブラリ内の ' + projects.length + ' サイトと、すべてのサイト別保存データを削除する？\nこの操作は元に戻せないよ。必要なら先にバックアップを書き出してね。')) return;
+    const button = $('clearLibraryBtn');
+    button.disabled = true;
+    try {
+      await clearAllLibrary();
+      await renderLibrary();
+      setStatus('ライブラリとすべてのサイト別保存データを削除したよ。', 'success');
+    } catch (error) { setStatus(error.message || 'すべて削除できなかったよ。', 'error'); }
+    finally { button.disabled = false; }
+  });
+
+  $('pickBtn').addEventListener('click', (event) => { event.stopPropagation(); fileInput.click(); });
+  dropzone.addEventListener('click', (event) => {
+    if (event.target === $('pickBtn')) return;
+    fileInput.click();
+  });
+  dropzone.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (file) importFile(file);
+  });
+  ['dragenter', 'dragover'].forEach(type => dropzone.addEventListener(type, event => {
+    event.preventDefault(); event.stopPropagation(); dropzone.classList.add('drag');
+  }));
+  ['dragleave', 'drop'].forEach(type => dropzone.addEventListener(type, event => {
+    event.preventDefault(); event.stopPropagation(); dropzone.classList.remove('drag');
+  }));
+  dropzone.addEventListener('drop', event => {
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) importFile(file);
+  });
+  document.addEventListener('dragover', event => event.preventDefault());
+  document.addEventListener('drop', event => event.preventDefault());
+
+  (async () => {
+    try {
+      await openDB();
+      await renderLibrary();
+    } catch (error) {
+      setStatus('ライブラリを開けなかったよ：' + (error.message || error), 'error');
+    }
+  })();
 })();
 </script>
 </body>
