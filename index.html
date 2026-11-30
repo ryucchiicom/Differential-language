@@ -36,7 +36,7 @@
 
     .container {
       width: 100%;
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
     }
 
@@ -53,6 +53,7 @@
     h1 {
       margin: 0;
       font-size: 1.35rem;
+      letter-spacing: -0.01em;
     }
 
     .subtitle {
@@ -61,10 +62,10 @@
       color: var(--muted);
     }
 
-    /* 2カラム・レスポンシブグリッド */
+    /* 2カラム入力グリッド */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
       gap: 16px;
       margin-bottom: 16px;
     }
@@ -86,12 +87,15 @@
     }
 
     .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 0.72rem;
+      font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
       background: #0284c7;
       color: #ffffff;
-      font-weight: 700;
     }
 
     /* ドラッグ＆ドロップ領域 */
@@ -104,6 +108,7 @@
       transition: border-color 0.15s, background 0.15s;
       background: rgba(15, 23, 42, 0.45);
       user-select: none;
+      font-size: 0.92rem;
     }
 
     .dropzone:hover,
@@ -114,6 +119,22 @@
 
     .dropzone input[type="file"] {
       display: none;
+    }
+
+    /* ドロップゾーン強調テキスト色 */
+    .hl-orange {
+      color: #fb923c;
+      font-weight: 700;
+    }
+
+    .hl-purple {
+      color: #c084fc;
+      font-weight: 700;
+    }
+
+    .hl-blue {
+      color: #38bdf8;
+      font-weight: 700;
     }
 
     .file-info {
@@ -131,7 +152,7 @@
     textarea {
       width: 100%;
       margin-top: 10px;
-      min-height: 120px;
+      min-height: 180px;
       background: #0b1120;
       color: #e2e8f0;
       border: 1px solid var(--border);
@@ -139,17 +160,28 @@
       padding: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.8rem;
+      line-height: 1.45;
       resize: vertical;
     }
 
-    /* 操作バー・ボタン群 */
+    textarea:focus {
+      outline: 2px solid rgba(56, 189, 248, 0.45);
+      outline-offset: 1px;
+    }
+
+    /* 操作エリア */
     .controls {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 14px;
+    }
+
+    .checkbox-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .checkbox-label {
@@ -158,6 +190,14 @@
       gap: 8px;
       font-size: 0.88rem;
       color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
@@ -174,8 +214,8 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s, background 0.15s, color 0.15s;
       min-height: 40px;
+      transition: opacity 0.15s, background 0.15s, color 0.15s;
     }
 
     button:disabled {
@@ -206,19 +246,51 @@
       color: #1c1917;
     }
 
-    /* コピー完了時（500ms）の青色演出 */
+    .btn-warn:hover:not(:disabled) {
+      background: #d97706;
+    }
+
+    /* 各エラー枠内のコンパクトなコピーボタン */
+    .btn-mini {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      min-height: 28px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* コピー完了時（500ms）の青色フラッシュ状態 */
     .btn-copied,
     .btn-copied:hover:not(:disabled) {
       background: var(--copied);
       color: #ffffff;
     }
 
-    /* 実行結果ログ */
+    /* 実行結果・ログ領域 */
+    .result-area {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .summary.ok {
+      color: var(--ok);
+    }
+
+    .summary.err {
+      color: var(--err);
+    }
+
     .log-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 10px;
     }
 
     .log-item {
@@ -245,12 +317,20 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       font-weight: 600;
     }
 
+    .log-head-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .log-snippet {
-      margin-top: 4px;
+      margin-top: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem;
       color: var(--muted);
@@ -258,28 +338,15 @@
       word-break: break-all;
     }
 
-    .summary {
-      font-size: 0.92rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .summary.ok {
-      color: var(--ok);
-    }
-
-    .summary.err {
-      color: var(--err);
-    }
-
     details {
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     summary {
       cursor: pointer;
       color: var(--accent);
       font-size: 0.88rem;
+      font-weight: 600;
       user-select: none;
     }
 
@@ -290,7 +357,7 @@
 </head>
 <body>
   <div class="container">
-    <!-- ヘッダー：ツールタイトルとAI指示プロンプトコピーボタン -->
+    <!-- ヘッダー：ツールタイトルおよびAI指示用英語プロンプトのコピーボタン -->
     <header>
       <div>
         <h1>AIPATCH 差分適用ツール</h1>
@@ -299,37 +366,44 @@
       <button id="copySpecBtn" class="btn-secondary" type="button">AI指示用プロンプトをコピー</button>
     </header>
 
-    <!-- ファイル入力エリア（2カラム） -->
+    <!-- 2カラム入力エリア -->
     <div class="grid">
       <!-- カード1：元ファイル -->
       <section class="card">
         <h2><span class="badge">1</span> 元ファイル</h2>
         <div id="origDrop" class="dropzone">
-          <div>ここに元ファイルをドロップ<br>またはクリックして選択</div>
+          <div id="origDropLabel">ここに元ファイルを<span class="hl-orange">ドロップ</span><br>またはクリックして<span class="hl-purple">選択</span></div>
           <input id="origInput" type="file" />
         </div>
         <div id="origInfo" class="file-info empty">未選択</div>
+        <textarea id="origText" placeholder="元ファイルを読み込むとここに表示されます。コードを直接ペースト・編集・コピーすることもできます。"></textarea>
       </section>
 
       <!-- カード2：差分ファイル（AIPATCH） -->
       <section class="card">
         <h2><span class="badge">2</span> 差分ファイル（AIPATCH）</h2>
         <div id="patchDrop" class="dropzone">
-          <div>ここに差分ファイル（.txt / .patch 等）をドロップ<br>またはクリックして選択</div>
+          <div id="patchDropLabel">ここに差分ファイル（.txt / .patch 等）を<span class="hl-orange">ドロップ</span><br>またはクリックして<span class="hl-purple">選択</span></div>
           <input id="patchInput" type="file" accept=".txt,.patch,.diff,.md,text/plain,*/*" />
         </div>
-        <div id="patchInfo" class="file-info empty">未選択（下の欄へ直接貼り付けも可）</div>
+        <div id="patchInfo" class="file-info empty">未選択</div>
         <textarea id="patchText" placeholder="差分ファイルを読み込むとここに表示されます。AIの出力を直接ペーストしても実行できます。"></textarea>
       </section>
     </div>
 
-    <!-- 実行・結果パネル -->
+    <!-- 実行コントロール・結果表示エリア -->
     <div class="card">
       <div class="controls">
-        <label class="checkbox-label">
-          <input id="fuzzyIndent" type="checkbox" checked />
-          インデント（行頭空白）のズレを自動補正して一致させる
-        </label>
+        <div class="checkbox-stack">
+          <label class="checkbox-label">
+            <input id="fuzzyIndent" type="checkbox" checked />
+            インデント（行頭空白）のズレを自動補正して一致させる
+          </label>
+          <label class="checkbox-label">
+            <input id="copyOnDownload" type="checkbox" />
+            ファイルダウンロード時にクリップボードにコピー
+          </label>
+        </div>
         <div class="btn-group">
           <button id="applyBtn" class="btn-primary" type="button" disabled>差分を適用してダウンロード</button>
           <button id="forceDownloadBtn" class="btn-warn hidden" type="button">成功分のみダウンロード</button>
@@ -337,7 +411,7 @@
         </div>
       </div>
 
-      <div id="resultArea" class="hidden">
+      <div id="resultArea" class="result-area hidden">
         <div id="summary" class="summary"></div>
         <div id="logList" class="log-list"></div>
         <details>
@@ -349,26 +423,29 @@
   </div>
 
   <script>
-    // アプリケーション全体の状態管理
+    // アプリケーション状態管理
     const state = {
       originalName: "",
       originalMime: "text/plain;charset=utf-8",
-      originalText: "",
-      hasOriginal: false,
+      patchName: "",
       lastResultText: "",
       lastErrorReport: ""
     };
 
-    // DOM参照ヘルパー
+    // DOM要素参照
     const $ = (id) => document.getElementById(id);
     const origDrop = $("origDrop");
+    const origDropLabel = $("origDropLabel");
     const origInput = $("origInput");
     const origInfo = $("origInfo");
+    const origText = $("origText");
     const patchDrop = $("patchDrop");
+    const patchDropLabel = $("patchDropLabel");
     const patchInput = $("patchInput");
     const patchInfo = $("patchInfo");
     const patchText = $("patchText");
     const fuzzyIndent = $("fuzzyIndent");
+    const copyOnDownload = $("copyOnDownload");
     const applyBtn = $("applyBtn");
     const forceDownloadBtn = $("forceDownloadBtn");
     const copyErrorBtn = $("copyErrorBtn");
@@ -379,41 +456,60 @@
     const previewOutput = $("previewOutput");
 
     /**
-     * クリップボードへのコピー処理（iFrameやローカル環境でも動作するようフォールバック付き）
-     * @param {string} text コピー対象文字列
-     * @returns {Promise<boolean>} コピー成否
+     * テキストのUTF-8バイト数からKB表記（小数第1位）を返す
+     * @param {string} text 対象テキスト
+     * @returns {string}
      */
-    async function copyTextToClipboard(text) {
+    function calcKb(text) {
+      return (new Blob([text]).size / 1024).toFixed(1);
+    }
+
+    /**
+     * テキストの行数を数える
+     * @param {string} text 対象テキスト
+     * @returns {number}
+     */
+    function countLines(text) {
+      if (!text) return 0;
+      return text.split(/\r\n|\r|\n/).length;
+    }
+
+    /**
+     * テキストをクリップボードへコピーする（Clipboard API優先、制限環境ではexecCommandにフォールバック）
+     * @param {string} text コピーする文字列
+     * @returns {Promise<boolean>}
+     */
+    async function copyToClipboard(text) {
       try {
-        if (navigator.clipboard && window.isSecureContext) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
           await navigator.clipboard.writeText(text);
           return true;
         }
       } catch (err) {
-        // Clipboard API が制限されている環境では execCommand へフォールバック
+        // iFrame等でClipboard APIが制限されている場合はフォールバックへ進む
       }
 
       try {
-        const tempArea = document.createElement("textarea");
-        tempArea.value = text;
-        tempArea.setAttribute("readonly", "");
-        tempArea.style.position = "fixed";
-        tempArea.style.top = "-9999px";
-        tempArea.style.left = "-9999px";
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        tempArea.setSelectionRange(0, text.length);
-        const copied = document.execCommand("copy");
-        tempArea.remove();
-        return copied;
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
       } catch (err) {
         return false;
       }
     }
 
     /**
-     * コピーボタンを500ms（0.5秒）だけ青色＆「コピーしました！」表示に切り替える
-     * @param {HTMLButtonElement} btn 対象のボタン要素
+     * クリックされたコピーボタンを正確に500ms間だけ青色＆「コピーしました！」表示へ切り替える
+     * @param {HTMLButtonElement} btn 対象ボタン
      */
     function flashCopiedButton(btn) {
       if (!btn.dataset.originalText) {
@@ -432,9 +528,9 @@
     }
 
     /**
-     * ログ表示用のHTMLエスケープ
+     * HTML特殊文字をエスケープする
      * @param {string} str 入力文字列
-     * @returns {string} エスケープ済み文字列
+     * @returns {string}
      */
     function escapeHtml(str) {
       return str
@@ -445,34 +541,102 @@
     }
 
     /**
-     * 適用ボタンの有効／無効状態を更新
+     * 適用ボタンの有効／無効状態を更新する
      */
-    function updateButtonState() {
-      applyBtn.disabled = !(state.hasOriginal && patchText.value.trim().length > 0);
+    function updateApplyButtonState() {
+      applyBtn.disabled = !(origText.value.length > 0 && patchText.value.trim().length > 0);
     }
 
     /**
-     * ドロップゾーンおよびファイル選択inputにイベントを紐づける
-     * @param {HTMLElement} zone ドロップゾーン要素
-     * @param {HTMLInputElement} input ファイル入力要素
-     * @param {(file: File) => void} onFile ファイル読み込みコールバック
+     * カード1（元ファイル）のドロップゾーン文言を入力有無に応じて切り替える
      */
-    function bindDropzone(zone, input, onFile) {
-      zone.addEventListener("click", () => input.click());
+    function updateOrigDropLabel() {
+      if (origText.value.length > 0) {
+        origDropLabel.innerHTML =
+          'ここに元ファイルを<span class="hl-orange">ドロップ</span><br>またはクリックして<span class="hl-blue">クリア</span>';
+      } else {
+        origDropLabel.innerHTML =
+          'ここに元ファイルを<span class="hl-orange">ドロップ</span><br>またはクリックして<span class="hl-purple">選択</span>';
+      }
+    }
+
+    /**
+     * カード2（差分ファイル）のドロップゾーン文言を入力有無に応じて切り替える
+     */
+    function updatePatchDropLabel() {
+      if (patchText.value.length > 0) {
+        patchDropLabel.innerHTML =
+          'ここに差分ファイル（.txt / .patch 等）を<span class="hl-orange">ドロップ</span><br>またはクリックして<span class="hl-blue">クリア</span>';
+      } else {
+        patchDropLabel.innerHTML =
+          'ここに差分ファイル（.txt / .patch 等）を<span class="hl-orange">ドロップ</span><br>またはクリックして<span class="hl-purple">選択</span>';
+      }
+    }
+
+    /**
+     * カード1（元ファイル）を完全リセットする
+     */
+    function clearOrig() {
+      origText.value = "";
+      origInput.value = "";
+      state.originalName = "";
+      state.originalMime = "text/plain;charset=utf-8";
+      origInfo.textContent = "未選択";
+      origInfo.classList.add("empty");
+      updateOrigDropLabel();
+      updateApplyButtonState();
+    }
+
+    /**
+     * カード2（差分ファイル）を完全リセットする
+     */
+    function clearPatch() {
+      patchText.value = "";
+      patchInput.value = "";
+      state.patchName = "";
+      patchInfo.textContent = "未選択";
+      patchInfo.classList.add("empty");
+      updatePatchDropLabel();
+      updateApplyButtonState();
+    }
+
+    /**
+     * ドロップゾーンにクリック（空なら選択／入力済みならクリア）とドロップ（常に上書き読込）を紐づける
+     * @param {HTMLElement} zone ドロップゾーン要素
+     * @param {HTMLInputElement} input 非表示ファイル入力要素
+     * @param {() => boolean} hasContent 入力済み判定
+     * @param {() => void} onClear クリア処理
+     * @param {(file: File) => void} onFile ファイル読み込み処理
+     */
+    function bindDropzone(zone, input, hasContent, onClear, onFile) {
+      input.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+
+      zone.addEventListener("click", () => {
+        if (hasContent()) {
+          onClear();
+        } else {
+          input.click();
+        }
+      });
+
       input.addEventListener("change", (e) => {
         if (e.target.files && e.target.files[0]) {
           onFile(e.target.files[0]);
-          // 同名ファイルの再選択でも change が発火するようにリセット
           input.value = "";
         }
       });
+
       zone.addEventListener("dragover", (e) => {
         e.preventDefault();
         zone.classList.add("dragover");
       });
+
       zone.addEventListener("dragleave", () => {
         zone.classList.remove("dragover");
       });
+
       zone.addEventListener("drop", (e) => {
         e.preventDefault();
         zone.classList.remove("dragover");
@@ -482,42 +646,119 @@
       });
     }
 
-    // 元ファイルの読み込み設定
-    bindDropzone(origDrop, origInput, (file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.originalName = file.name;
-        state.originalMime = file.type || "text/plain;charset=utf-8";
-        state.originalText = String(reader.result);
-        state.hasOriginal = true;
-        const lines = state.originalText.split(/\r\n|\r|\n/).length;
-        const kb = (file.size / 1024).toFixed(1);
-        origInfo.textContent = `${file.name} (${kb} KB / ${lines} 行)`;
-        origInfo.classList.remove("empty");
-        updateButtonState();
-      };
-      reader.readAsText(file, "UTF-8");
+    // カード1（元ファイル）ドロップ＆選択処理
+    bindDropzone(
+      origDrop,
+      origInput,
+      () => origText.value.length > 0,
+      clearOrig,
+      (file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result);
+          state.originalName = file.name;
+          state.originalMime = file.type || "text/plain;charset=utf-8";
+          origText.value = text;
+          const kb = (file.size / 1024).toFixed(1);
+          const lines = countLines(text);
+          origInfo.textContent = `${file.name} (${kb} KB / ${lines} 行)`;
+          origInfo.classList.remove("empty");
+          updateOrigDropLabel();
+          updateApplyButtonState();
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+    );
+
+    // カード2（差分ファイル）ドロップ＆選択処理
+    bindDropzone(
+      patchDrop,
+      patchInput,
+      () => patchText.value.length > 0,
+      clearPatch,
+      (file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result);
+          state.patchName = file.name;
+          patchText.value = text;
+          const kb = (file.size / 1024).toFixed(1);
+          const lines = countLines(text);
+          patchInfo.textContent = `${file.name} (${kb} KB / ${lines} 行)`;
+          patchInfo.classList.remove("empty");
+          updatePatchDropLabel();
+          updateApplyButtonState();
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+    );
+
+    // 元ファイルテキストエリアの直接入力・貼り付け・手動編集
+    origText.addEventListener("input", () => {
+      if (origText.value.length === 0) {
+        clearOrig();
+        return;
+      }
+      const kb = calcKb(origText.value);
+      const lines = countLines(origText.value);
+      if (state.originalName) {
+        origInfo.textContent = `${state.originalName} (${kb} KB / ${lines} 行)`;
+      } else {
+        origInfo.textContent = `直接入力 (${kb} KB / ${lines} 行)`;
+      }
+      origInfo.classList.remove("empty");
+      updateOrigDropLabel();
+      updateApplyButtonState();
     });
 
-    // 差分ファイルの読み込み設定
-    bindDropzone(patchDrop, patchInput, (file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        patchText.value = String(reader.result);
-        const kb = (file.size / 1024).toFixed(1);
-        patchInfo.textContent = `${file.name} (${kb} KB) を読み込みました`;
-        patchInfo.classList.remove("empty");
-        updateButtonState();
-      };
-      reader.readAsText(file, "UTF-8");
+    // 差分テキストエリアの直接入力・貼り付け・手動編集
+    patchText.addEventListener("input", () => {
+      if (patchText.value.length === 0) {
+        clearPatch();
+        return;
+      }
+      const kb = calcKb(patchText.value);
+      const lines = countLines(patchText.value);
+      if (state.patchName) {
+        patchInfo.textContent = `${state.patchName} (${kb} KB / ${lines} 行)`;
+      } else {
+        patchInfo.textContent = `直接入力 (${kb} KB / ${lines} 行)`;
+      }
+      patchInfo.classList.remove("empty");
+      updatePatchDropLabel();
+      updateApplyButtonState();
     });
-
-    patchText.addEventListener("input", updateButtonState);
 
     /**
-     * AIPATCH v1 (<#...#> 形式) テキストを解析してパッチ配列と構文エラー配列を返す
-     * タグ内の任意の空白（例: <# TARGET #>）も許容する
-     * @param {string} rawText パッチテキスト
+     * ダウンロード時のファイル名とMIMEタイプを決定する
+     * 直接入力時は先頭がHTMLらしければ patched.html、それ以外は patched.txt とする
+     * @param {string} content 出力テキスト
+     * @returns {{ filename: string, mime: string }}
+     */
+    function resolveDownloadMeta(content) {
+      if (state.originalName) {
+        return {
+          filename: state.originalName,
+          mime: state.originalMime || "text/plain;charset=utf-8"
+        };
+      }
+      const head = content.trimStart();
+      if (/^(<!doctype\s+html\b|<html\b)/i.test(head)) {
+        return {
+          filename: "patched.html",
+          mime: "text/html;charset=utf-8"
+        };
+      }
+      return {
+        filename: "patched.txt",
+        mime: "text/plain;charset=utf-8"
+      };
+    }
+
+    /**
+     * AIPATCH v1 (<#...#>) テキストを解析し、パッチ配列と構文エラー配列を返す
+     * タグ内部の誤挿入スペース（例: <# PATCH : REPLACE #>, <# TARGET #>）も許容する
+     * @param {string} rawText パッチ文字列
      * @returns {{ patches: Array, parseErrors: Array }}
      */
     function parsePatches(rawText) {
@@ -526,7 +767,7 @@
       const patches = [];
       const parseErrors = [];
 
-      const rePatchStart = /^<#\s*PATCH:(REPLACE|INSERT_AFTER|INSERT_BEFORE|DELETE)\s*#>\s*$/;
+      const rePatchStart = /^<#\s*PATCH\s*:\s*(REPLACE|INSERT_AFTER|INSERT_BEFORE|DELETE)\s*#>\s*$/;
       const reTarget = /^<#\s*TARGET\s*#>\s*$/;
       const reContent = /^<#\s*CONTENT\s*#>\s*$/;
       const reEnd = /^<#\s*END\s*#>\s*$/;
@@ -602,10 +843,10 @@
     }
 
     /**
-     * テキスト内の完全一致インデックスをすべて検索する
-     * @param {string} text 検索対象全文
+     * テキスト中の完全一致開始位置をすべて取得する
+     * @param {string} text 検索対象テキスト
      * @param {string} target 検索文字列
-     * @returns {number[]} 一致開始位置の配列
+     * @returns {number[]}
      */
     function findAllExact(text, target) {
       const indices = [];
@@ -620,10 +861,10 @@
     }
 
     /**
-     * 各行の前後空白を無視（trim）して連続一致する開始行番号をすべて検索する
-     * @param {string[]} srcLines 元ファイルの行配列
-     * @param {string[]} tgtLines TARGETの行配列
-     * @returns {number[]} 一致開始行インデックスの配列
+     * 各行の前後空白を無視（trim）して連続一致する開始行インデックスをすべて取得する
+     * @param {string[]} srcLines 元ファイル行配列
+     * @param {string[]} tgtLines TARGET行配列
+     * @returns {number[]}
      */
     function findAllTrimmedLines(srcLines, tgtLines) {
       const matches = [];
@@ -644,7 +885,7 @@
     }
 
     /**
-     * 単一のパッチをテキストに適用する
+     * 単一パッチをテキストへ適用する（完全一致優先、失敗時はオプションでインデント補正一致）
      * @param {string} text 現在のテキスト（LF正規化済み）
      * @param {object} patch パッチオブジェクト
      * @param {boolean} allowFuzzy インデント補正一致を許可するか
@@ -701,7 +942,7 @@
         };
       }
 
-      // 2. インデント補正一致（行単位trim）にフォールバック
+      // 2. インデント補正一致（行単位trim）
       if (allowFuzzy) {
         const srcLines = text.split("\n");
         const fuzzyMatches = findAllTrimmedLines(srcLines, patch.targetLines);
@@ -743,12 +984,82 @@
     }
 
     /**
-     * ファイルダウンロードをトリガーする（元のファイル名を維持）
+     * AI修正依頼用の英語エラーレポートを組み立てる（二重改行を一切含めない）
+     * @param {string[]} detailLines エラー詳細行の配列
+     * @param {boolean} isSingle 単一エラー用か
+     * @returns {string}
+     */
+    function buildErrorReport(detailLines, isSingle) {
+      const header = isSingle
+        ? "The following patch failed to apply. Fix ONLY this failed patch in AIPATCH v1 format and output ONLY as a downloadable .txt file (no code blocks, no plain text):"
+        : "The following patches failed to apply. Fix ONLY these failed patches in AIPATCH v1 format and output ONLY as a downloadable .txt file (no code blocks, no plain text):";
+      return [header, ...detailLines]
+        .join("\n")
+        .replace(/\r\n|\r/g, "\n")
+        .split("\n")
+        .filter((line) => line.trim() !== "")
+        .join("\n");
+    }
+
+    /**
+     * エラーログアイテムDOM（個別コピーボタン付き）を生成する
+     * @param {string} title 左上タイトル
+     * @param {string} statusText 状態テキスト
+     * @param {string} snippetText 詳細・抜粋テキスト
+     * @param {string} singleReportText このエラー単体のAI報告用英語テキスト
+     * @returns {HTMLDivElement}
+     */
+    function createErrorLogItem(title, statusText, snippetText, singleReportText) {
+      const div = document.createElement("div");
+      div.className = "log-item err";
+
+      const head = document.createElement("div");
+      head.className = "log-head";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.textContent = title;
+
+      const rightWrap = document.createElement("div");
+      rightWrap.className = "log-head-right";
+
+      const statusSpan = document.createElement("span");
+      statusSpan.textContent = `❌ ${statusText}`;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn-secondary btn-mini";
+      copyBtn.textContent = "このエラーをコピー";
+      copyBtn.addEventListener("click", async () => {
+        const ok = await copyToClipboard(singleReportText);
+        if (ok) {
+          flashCopiedButton(copyBtn);
+        }
+      });
+
+      rightWrap.appendChild(statusSpan);
+      rightWrap.appendChild(copyBtn);
+      head.appendChild(titleSpan);
+      head.appendChild(rightWrap);
+
+      const snippet = document.createElement("div");
+      snippet.className = "log-snippet";
+      snippet.textContent = snippetText;
+
+      div.appendChild(head);
+      div.appendChild(snippet);
+      return div;
+    }
+
+    /**
+     * ファイルダウンロードを実行する（オプション有効時はクリップボードへもコピー）
      * @param {string} content 出力テキスト
      * @param {string} filename ファイル名
      * @param {string} mime MIMEタイプ
      */
     function triggerDownload(content, filename, mime) {
+      if (copyOnDownload.checked) {
+        copyToClipboard(content);
+      }
       const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -763,14 +1074,16 @@
     // 差分適用ボタンのクリック処理
     applyBtn.addEventListener("click", () => {
       try {
-        const useCRLF = /\r\n/.test(state.originalText);
-        let working = state.originalText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        const sourceText = origText.value;
+        const useCRLF = /\r\n/.test(sourceText);
+        let working = sourceText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
         const { patches, parseErrors } = parsePatches(patchText.value);
 
         resultArea.classList.remove("hidden");
         logList.innerHTML = "";
         forceDownloadBtn.classList.add("hidden");
         copyErrorBtn.classList.add("hidden");
+        state.lastErrorReport = "";
 
         if (patches.length === 0 && parseErrors.length === 0) {
           summaryEl.className = "summary err";
@@ -782,24 +1095,24 @@
         let errCount = parseErrors.length;
         const failedReports = [];
 
-        // 構文エラーをログ出力・AI報告リストへ記録
+        // 構文エラーを表示＆記録
         for (const pe of parseErrors) {
-          const div = document.createElement("div");
-          div.className = "log-item err";
-          div.innerHTML = `<div class="log-head"><span>構文エラー</span><span>失敗</span></div><div class="log-snippet">${escapeHtml(pe.ja)}</div>`;
-          logList.appendChild(div);
-          failedReports.push(`Syntax error: ${pe.en}`);
+          const singleDetail = `Syntax error: ${pe.en}`;
+          const singleReport = buildErrorReport([singleDetail], true);
+          const item = createErrorLogItem("構文エラー", "失敗", pe.ja, singleReport);
+          logList.appendChild(item);
+          failedReports.push(singleDetail);
         }
 
         // 各パッチを上から順番に適用
         for (const patch of patches) {
           const res = applySinglePatch(working, patch, fuzzyIndent.checked);
           const previewHead = patch.targetLines.slice(0, 2).join("\n");
-          const div = document.createElement("div");
 
           if (res.ok) {
             working = res.text;
             okCount++;
+            const div = document.createElement("div");
             div.className = res.mode === "fuzzy" ? "log-item warn" : "log-item ok";
             div.innerHTML = `
               <div class="log-head">
@@ -808,51 +1121,44 @@
               </div>
               <div class="log-snippet">${escapeHtml(previewHead)}</div>
             `;
+            logList.appendChild(div);
           } else {
             errCount++;
-            div.className = "log-item err";
-            div.innerHTML = `
-              <div class="log-head">
-                <span>#${patch.id} [${patch.type}]</span>
-                <span>❌ ${escapeHtml(res.message)}</span>
-              </div>
-              <div class="log-snippet">${escapeHtml(previewHead)}</div>
-            `;
-            // 失敗したTARGETから空行を除去し、二重改行(\n\n)が発生しないように整形
             const compactLines = patch.targetLines.filter((l) => l.trim() !== "");
-            if (compactLines.length > 0) {
-              failedReports.push(
-                `Patch #${patch.id} (${patch.type}) failed: ${res.enReason}\nFailed TARGET:\n${compactLines.join("\n")}`
-              );
-            } else {
-              failedReports.push(
-                `Patch #${patch.id} (${patch.type}) failed: ${res.enReason}\nFailed TARGET: (empty)`
-              );
-            }
+            const singleDetailLines =
+              compactLines.length > 0
+                ? [`Patch #${patch.id} (${patch.type}) failed: ${res.enReason}`, "Failed TARGET:", ...compactLines]
+                : [`Patch #${patch.id} (${patch.type}) failed: ${res.enReason}`, "Failed TARGET: (empty)"];
+            const singleReport = buildErrorReport(singleDetailLines, true);
+            const item = createErrorLogItem(
+              `#${patch.id} [${patch.type}]`,
+              res.message,
+              previewHead,
+              singleReport
+            );
+            logList.appendChild(item);
+            failedReports.push(...singleDetailLines);
           }
-          logList.appendChild(div);
         }
 
-        // 元の改行コード（CRLF / LF）を復元
+        // 改行コードを元ファイルに合わせて復元
         const finalOutput = useCRLF ? working.replace(/\n/g, "\r\n") : working;
         state.lastResultText = finalOutput;
         previewOutput.value = finalOutput;
 
+        const { filename, mime } = resolveDownloadMeta(finalOutput);
+
         if (errCount === 0) {
           summaryEl.className = "summary ok";
-          summaryEl.textContent = `全 ${okCount} 件の差分を適用しました。「${state.originalName}」をダウンロードします。`;
-          triggerDownload(finalOutput, state.originalName, state.originalMime);
+          summaryEl.textContent = `全 ${okCount} 件の差分を適用しました。「${filename}」をダウンロードします。`;
+          triggerDownload(finalOutput, filename, mime);
         } else {
           summaryEl.className = "summary err";
           summaryEl.textContent = `成功 ${okCount} 件 / 失敗 ${errCount} 件 — 破損防止のため自動ダウンロードを停止しました。`;
           if (okCount > 0) {
             forceDownloadBtn.classList.remove("hidden");
           }
-          // AI報告用エラーメッセージ（単一改行のみ、二重改行なし）
-          state.lastErrorReport = [
-            "The following patches failed to apply. Fix ONLY these failed patches in AIPATCH v1 format (using <#PATCH:...#>, <#TARGET#>, <#CONTENT#>, <#END#> tags) and output ONLY as a downloadable .txt file (no code blocks or inline text):",
-            ...failedReports
-          ].join("\n").replace(/\n{2,}/g, "\n");
+          state.lastErrorReport = buildErrorReport(failedReports, false);
           copyErrorBtn.classList.remove("hidden");
         }
       } catch (err) {
@@ -862,32 +1168,33 @@
       }
     });
 
-    // 成功分のみダウンロードボタン
+    // 成功分のみダウンロード
     forceDownloadBtn.addEventListener("click", () => {
       if (state.lastResultText) {
-        triggerDownload(state.lastResultText, state.originalName, state.originalMime);
+        const { filename, mime } = resolveDownloadMeta(state.lastResultText);
+        triggerDownload(state.lastResultText, filename, mime);
       }
     });
 
-    // 失敗内容をAI報告用にコピー
+    // すべての失敗内容をAI報告用にコピー
     copyErrorBtn.addEventListener("click", async () => {
-      const ok = await copyTextToClipboard(state.lastErrorReport);
+      const ok = await copyToClipboard(state.lastErrorReport);
       if (ok) {
         flashCopiedButton(copyErrorBtn);
       }
     });
 
-    // AI指示用プロンプトをコピー（単一改行のみ・.txtファイル専用・<#...#>形式）
+    // AI指示用プロンプトをコピー（英語・単一改行のみ・.txtファイル専用・<#...#>形式）
     copySpecBtn.addEventListener("click", async () => {
       const promptText = [
-        "Do NOT output the full file. Output ONLY the changes in AIPATCH v1 format as a downloadable .txt file (do NOT output in a code block or plain message text).",
+        "Do NOT output the full file. Do NOT output code blocks or plain chat text. Output ONLY the changes in AIPATCH v1 format as a downloadable .txt file.",
         "Commands:",
         "1. REPLACE: Replaces TARGET with CONTENT.",
         "2. INSERT_AFTER: Inserts CONTENT immediately after TARGET.",
         "3. INSERT_BEFORE: Inserts CONTENT immediately before TARGET.",
         "4. DELETE: Deletes TARGET (omit <#CONTENT#>).",
         "Rules:",
-        "- Output MUST be created as a .txt file only, never in a code block or inline text.",
+        "- Output strictly as a downloadable .txt file ONLY (never inside a code block or plain message text).",
         "- Put every tag (<#PATCH:...#>, <#TARGET#>, <#CONTENT#>, <#END#>) at the start of a line.",
         "- Do NOT escape characters (write raw code directly without extra backslashes).",
         "- TARGET must match exactly one unique location in the original file (include 2-3 surrounding lines if needed).",
@@ -917,7 +1224,7 @@
         "  console.log(\"debug\");",
         "<#END#>"
       ].join("\n");
-      const ok = await copyTextToClipboard(promptText);
+      const ok = await copyToClipboard(promptText);
       if (ok) {
         flashCopiedButton(copySpecBtn);
       }
