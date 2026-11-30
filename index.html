@@ -1,254 +1,726 @@
-<!doctype html>
+<!DOCTYPE html>
+<!--
+================================================================================
+AI用 差分パッチ言語（AIPATCH v1）仕様書
+================================================================================
+このHTMLファイルを渡されたAIへ：
+ユーザーから元ファイル（HTML/JS/CSS等）の修正を依頼された場合、元ファイル全体は
+出力せず、以下の「AIPATCH v1」形式の差分テキスト（または .txt ファイル）のみを
+生成してください。
+
+【使える4つのコマンド】
+1. 置換 (REPLACE)        : TARGET部分をCONTENTに置き換える
+2. 後方追加 (INSERT_AFTER) : TARGET部分の直後にCONTENTを挿入する
+3. 前方追加 (INSERT_BEFORE): TARGET部分の直前にCONTENTを挿入する
+4. 削除 (DELETE)         : TARGET部分を削除する（CONTENTは不要）
+
+【厳守ルール】
+- タグ（<<<PATCH:...>>> など）は必ず行頭に書くこと。
+- 文字列のエスケープ（\" や \n など）は一切不要。コードをそのまま書くこと。
+- TARGETには、元ファイル内で「1箇所だけに一意に特定できる」行をそのまま抜き出すこと
+  （短い1行だと重複しやすいため、必要に応じて前後2〜3行を含めること）。
+- パッチは上から順番に適用される。
+
+【記述例】
+<<<PATCH:REPLACE>>>
+<<<TARGET>>>
+  <button id="modeBtn">練習</button>
+<<<CONTENT>>>
+  <button id="modeBtn">タイルの落下なし</button>
+<<<END>>>
+
+<<<PATCH:INSERT_AFTER>>>
+<<<TARGET>>>
+  <div id="menu">
+<<<CONTENT>>>
+    <button id="onlineBtn">オンライン対戦</button>
+<<<END>>>
+
+<<<PATCH:INSERT_BEFORE>>>
+<<<TARGET>>>
+</body>
+<<<CONTENT>>>
+<script type="module">
+  // 追加コード
+</script>
+<<<END>>>
+
+<<<PATCH:DELETE>>>
+<<<TARGET>>>
+  console.log("不要なデバッグ出力");
+<<<END>>>
+================================================================================
+-->
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Fall Guys Rounds Lab</title>
-<style>
-:root{--bg:#101629;--panel:#1c2945;--panel2:#263858;--cyan:#5ee7ff;--pink:#ff75bd;--yellow:#ffd66b;--white:#f4f7ff}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
-#game{position:fixed;inset:0;display:block}#hud{position:fixed;inset:0;pointer-events:none;display:none}
-.topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.pill,.panel{background:#111b2ddd;border:1px solid #ffffff24;border-radius:14px;padding:10px 14px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0004}
-.pill{font-weight:800}.small{font-size:12px;opacity:.8}.controls{position:absolute;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end}
-#stickArea{width:142px;height:142px;border-radius:50%;background:#d8efff22;border:2px solid #ffffff66;position:relative;pointer-events:auto;touch-action:none}
-#stick{width:58px;height:58px;border-radius:50%;background:#dff8ffb8;position:absolute;left:40px;top:40px;box-shadow:0 4px 16px #0005}
-.action{width:76px;height:76px;border-radius:50%;border:2px solid #ffffff88;color:#fff;font-size:14px;font-weight:900;background:#ff75bdc9;pointer-events:auto;touch-action:none;box-shadow:0 5px 18px #0005}
-.action.jump{background:#39bcebd9;width:88px;height:88px}.action:active{transform:scale(.94)}
-#actions{display:flex;gap:12px;align-items:end}#menu,#editorPanel,#roundEnd{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0c1426ee,#182748dd);z-index:5}
-.menuCard{width:min(520px,92vw);padding:28px;border:1px solid #ffffff24;border-radius:28px;background:linear-gradient(145deg,#243758f2,#121d35f2);box-shadow:0 25px 80px #0008;text-align:center}
-.logo{font-size:clamp(30px,7vw,54px);font-weight:1000;letter-spacing:-2px;line-height:1.05;margin:4px 0 8px}.logo span{color:var(--cyan)}.sub{opacity:.75;margin:0 0 24px}
-button,.fileBtn{border:0;border-radius:14px;padding:13px 18px;font:800 15px system-ui;cursor:pointer;color:#122039;background:var(--cyan);box-shadow:0 5px 0 #2496b4;touch-action:manipulation}
-button.secondary,.fileBtn.secondary{background:#344a6c;color:white;box-shadow:0 5px 0 #1a2b46}
-.menuBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menuBtns button{font-size:19px;padding:20px}
-.note{font-size:12px;opacity:.65;line-height:1.6;margin-top:18px}
-#editorPanel{display:none;align-items:stretch;justify-content:flex-start;background:#0d1628cc;pointer-events:none}
-.sidebar{pointer-events:auto;width:min(310px,88vw);height:100%;overflow:auto;background:#15233cfa;border-right:1px solid #ffffff22;padding:14px;display:flex;flex-direction:column;gap:10px}
-.sidebar h2{margin:4px 0 0;font-size:20px}.sidebar p{font-size:12px;opacity:.72;margin:0;line-height:1.5}
-.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.toolgrid button{padding:10px 6px;font-size:12px;box-shadow:none;background:#2b4265;color:white;border:1px solid #ffffff22}.toolgrid button.active{background:var(--cyan);color:#102039}
-.row{display:flex;gap:7px;align-items:center}.row>*{min-width:0;flex:1}.sidebar input,.sidebar select{width:100%;padding:10px;border:1px solid #ffffff30;border-radius:10px;background:#0d1830;color:white}
-.sidebar .wide{width:100%}#editorHint{position:absolute;left:calc(min(310px,88vw) + 14px);top:14px;background:#101b30d9;border-radius:12px;padding:10px 12px;font-size:12px;pointer-events:none}
-#roundEnd{display:none;background:#0b1425d9}.endCard{width:min(460px,92vw);padding:26px;border-radius:24px;background:#1a2b49;border:1px solid #ffffff2b;text-align:center}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b1425ed;border:1px solid #ffffff33;padding:10px 15px;border-radius:12px;z-index:20;display:none;font-size:13px}
-#fileInput{display:none}
-@media(max-width:600px){.sidebar{width:min(285px,84vw)}#editorHint{left:calc(min(285px,84vw) + 10px);right:8px;font-size:11px}.topbar{top:8px;left:8px;right:8px}.pill{padding:8px 10px;font-size:12px}#stickArea{width:120px;height:120px}#stick{left:31px;top:31px}.action{width:65px;height:65px}.action.jump{width:76px;height:76px}}
-</style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}
-</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIPATCH 差分適用ツール</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0284c7;
+      color: #fff;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .dropzone input[type="file"] {
+      display: none;
+    }
+    .file-info {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--ok);
+      word-break: break-all;
+      min-height: 1.3em;
+    }
+    .file-info.empty { color: var(--muted); }
+    textarea {
+      width: 100%;
+      margin-top: 10px;
+      min-height: 120px;
+      background: #0b1120;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      resize: vertical;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #475569; }
+    .btn-warn {
+      background: var(--warn);
+      color: #1c1917;
+    }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0b1120;
+      border-left: 4px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .log-item.ok { border-left-color: var(--ok); }
+    .log-item.warn { border-left-color: var(--warn); }
+    .log-item.err { border-left-color: var(--err); }
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .log-snippet {
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .summary {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .summary.ok { color: var(--ok); }
+    .summary.err { color: var(--err); }
+    details {
+      margin-top: 12px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 0.88rem;
+    }
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0ea5e9;
+      color: #082f49;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="menu"><div class="menuCard"><div class="logo"><span>FALL</span> GUYS<br>ROUNDS LAB</div><p class="sub">自作ステージで遊べる3Dラウンドエディタ</p><div class="menuBtns"><button id="playBtn">プレイ</button><button id="editBtn" class="secondary">エディタ</button></div><p class="note">32人（プレイヤー1人＋BOT31人）／予選3ラウンド＋ファイナル<br>ステージはエディタで作成して .fgr に書き出せるよ</p></div></div>
-<div id="hud"><div class="topbar"><div class="pill"><span id="roundLabel">待機中</span><div class="small" id="roundSub">ROUND 1 / 4</div></div><div class="pill" id="playersLabel">残り 32 / 32</div><div class="pill" id="timerLabel">00:00</div></div><div class="controls"><div id="stickArea"><div id="stick"></div></div><div id="actions"><button class="action" id="diveBtn">ダイブ</button><button class="action jump" id="jumpBtn">ジャンプ</button></div></div></div>
-<div id="editorPanel"><div class="sidebar"><h2>ステージエディタ</h2><p>パーツを選んで、3D画面をタップ／クリックすると配置。配置後はドラッグで移動、選択して削除もできる。</p>
-<div><b>配置するパーツ</b><div class="toolgrid" id="tools"></div></div>
-<div><b>選択中パーツ</b><div class="row"><button class="secondary" id="deleteBtn">削除</button><button class="secondary" id="rotateBtn">90°回転</button></div></div>
-<div><label class="small">ステージ名</label><input id="stageName" value="ぼくのステージ"></div>
-<div class="row"><button id="testBtn">テストプレイ</button><button class="secondary" id="backMenuBtn">メニュー</button></div>
-<div class="row"><button id="exportBtn">.fgr書き出し</button><button class="secondary" id="importBtn">読み込み</button></div>
-<div class="row"><button class="secondary" id="clearBtn">全消去</button><button class="secondary" id="sampleBtn">サンプル配置</button></div>
-<p>操作：PCはWASD＋Space＋Shift。スマホは左スティック、右上ダイブ、右下ジャンプ。エディタは床・足場・スライム・セーブポイント・ゴールなどを配置できる。</p>
-</div><div id="editorHint">配置モード：3D画面をタップして配置</div></div>
-<div id="roundEnd"><div class="endCard"><h1 id="endTitle">ラウンド終了</h1><p id="endText"></p><button id="continueBtn">次へ</button><button id="endMenuBtn" class="secondary">メニューへ</button></div></div>
-<div id="toast"></div><input type="file" id="fileInput" accept=".fgr,.json">
-<script type="module">
-import * as THREE from 'three';
-import * as CANNON from 'cannon-es';
+  <div class="container">
+    <header>
+      <div>
+        <h1>AIPATCH 差分適用ツール</h1>
+        <p class="subtitle">元ファイル + 差分ファイル（置換 / 追加 / 削除）を合成し、元のファイル名のまま出力します</p>
+      </div>
+      <button id="copySpecBtn" class="btn-secondary">AI指示用プロンプトをコピー</button>
+    </header>
 
-const $=id=>document.getElementById(id);
-const canvas=$('game');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9adcf2);scene.fog=new THREE.Fog(0x9adcf2,45,110);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
-scene.add(new THREE.HemisphereLight(0xe8f8ff,0x58708a,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const world=new CANNON.World({gravity:new CANNON.Vec3(0,-22,0)});world.broadphase=new CANNON.SAPBroadphase(world);world.allowSleep=true;world.defaultContactMaterial.friction=.35;world.defaultContactMaterial.restitution=.02;
-const matGround=new CANNON.Material('ground'),matPlayer=new CANNON.Material('player');
-world.addContactMaterial(new CANNON.ContactMaterial(matPlayer,matGround,{friction:.25,restitution:.0}));
-const root=new THREE.Group();scene.add(root);
-const floorMat=new THREE.MeshStandardMaterial({color:0x72bd72,roughness:.9});
-const mats={platform:0x55c8d8,checkpoint:0xffd66b,slime:0x72f06a,goal:0xffd447,wall:0x899bb4,bumper:0xff78b8,spinner:0xff965e,bridge:0x8e9eea};
-const partDefs={
- floor:{label:'床',size:[18,1,30],color:0x72bd72,shape:'box'},
- platform:{label:'足場',size:[5,.6,5],color:mats.platform,shape:'box'},
- checkpoint:{label:'セーブポイント',size:[4,.25,2],color:mats.checkpoint,shape:'box'},
- slime:{label:'スライム',size:[8,.25,8],color:mats.slime,shape:'box'},
- goal:{label:'ゴール',size:[7,3,.6],color:mats.goal,shape:'goal'},
- wall:{label:'壁',size:[5,3,.5],color:mats.wall,shape:'box'},
- bumper:{label:'バンパー',size:[1.6,1.6,1.6],color:mats.bumper,shape:'sphere'},
- spinner:{label:'回転バー',size:[7,.35,.35],color:mats.spinner,shape:'box'},
- bridge:{label:'細い足場',size:[2,.45,8],color:mats.bridge,shape:'box'}
-};
-let savedStages=[];try{savedStages=JSON.parse(localStorage.getItem('fgr_library')||'[]')}catch{savedStages=[]}
-let objects=[],selected=null,mode='menu',editorTool='platform',roundIndex=0,rounds=[],alive=[],bots=[],player=null,roundStart=0,roundDuration=120,finished=false,checkpoint={x:0,y:2,z:10},keys={},stick={x:0,y:0},jumpQueued=false,diveQueued=false,editorDragging=null,lastPointer=null;
-const clock=new THREE.Clock();
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2200)}
-function v3(a){return new CANNON.Vec3(a[0],a[1],a[2])}
-function meshFor(def){let geo;if(def.shape==='sphere')geo=new THREE.SphereGeometry(.8,24,16);else geo=new THREE.BoxGeometry(...def.size);let m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:def.color,roughness:.65,metalness:.03}));m.castShadow=true;m.receiveShadow=true;return m}
-function makePart(type,pos,rot=0,id=null){
- const def=partDefs[type];if(!def)return null;
- const mesh=meshFor(def);mesh.position.set(...pos);mesh.rotation.y=rot;mesh.userData.partId=id||crypto.randomUUID();mesh.userData.type=type;root.add(mesh);
- const body=new CANNON.Body({mass:0,material:matGround,type:CANNON.Body.STATIC,position:v3(pos)});
- if(def.shape==='sphere')body.addShape(new CANNON.Sphere(.8));
- else body.addShape(new CANNON.Box(new CANNON.Vec3(def.size[0]/2,def.size[1]/2,def.size[2]/2)));
- body.quaternion.setFromEuler(0,rot,0);world.addBody(body);
- const item={id:mesh.userData.partId,type,pos:[...pos],rot,mesh,body};objects.push(item);return item;
-}
-function clearParts(){for(const o of objects){root.remove(o.mesh);world.removeBody(o.body)}objects=[];selected=null}
-function serialize(){return {format:'FallGuysRounds',version:1,name:$('stageName').value||'Untitled',createdAt:new Date().toISOString(),parts:objects.map(o=>({type:o.type,pos:o.pos,rot:o.rot}))}}
-function loadStage(data){if(!data||data.format!=='FallGuysRounds'||!Array.isArray(data.parts))throw Error('これは対応している .fgr ファイルではないみたい');clearParts();$('stageName').value=data.name||'読み込んだステージ';for(const p of data.parts){if(partDefs[p.type])makePart(p.type,p.pos||[0,1,0],p.rot||0)}}
-function exportStage(){const current=serialize();rememberStage(current);const blob=new Blob([JSON.stringify(current,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('stageName').value||'stage').replace(/[\\/:*?"<>|]/g,'_')+'.fgr';a.click();URL.revokeObjectURL(a.href);toast('.fgrを書き出したよ')}
-function addEnvironment(){const grid=new THREE.GridHelper(120,60,0xffffff,0xffffff);grid.position.y=-.01;grid.material.opacity=.18;grid.material.transparent=true;scene.add(grid)}
-addEnvironment();
-function createPlayer(isBot=false,index=0){
- const group=new THREE.Group();const bodyMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,6,12),new THREE.MeshStandardMaterial({color:isBot?new THREE.Color().setHSL((index*.137)%1,.75,.58):0x27bde8,roughness:.5}));bodyMesh.castShadow=true;bodyMesh.position.y=.95;group.add(bodyMesh);
- const eyeMat=new THREE.MeshStandardMaterial({color:0x17243b});for(let s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),eyeMat);eye.position.set(s*.16,1.12,-.42);group.add(eye)}
- root.add(group);
- const body=new CANNON.Body({mass:1,material:matPlayer,position:new CANNON.Vec3(0,2,0),fixedRotation:true,linearDamping:.18,allowSleep:false});
- body.addShape(new CANNON.Sphere(.43),new CANNON.Vec3(0,.43,0));body.addShape(new CANNON.Sphere(.43),new CANNON.Vec3(0,1.12,0));body.addShape(new CANNON.Cylinder(.43,.43,.28,12),new CANNON.Vec3(0,.78,0));
- body.updateMassProperties();world.addBody(body);
- return {group,body,isBot,index,alive:true,finished:false,checkpoint:{x:0,y:2,z:10},dive:0,stun:0,grounded:false,aiSeed:index*19.13,respawn:0};
-}
-function disposeActors(){for(const a of [player,...bots].filter(Boolean)){root.remove(a.group);world.removeBody(a.body)}player=null;bots=[]}
-function groundForTest(){makePart('floor',[0,-.55,0]);}
-function builtInStage(kind){
- clearParts();
- if(kind==='Sprint'){
-  makePart('floor',[0,-.55,0]);for(let i=0;i<5;i++)makePart('platform',[(i%2?3:-3),.2+i*.12,-8-i*7]);makePart('bumper',[0,1,-20]);makePart('spinner',[0,1.7,-31],.3);makePart('goal',[0,1,-43]);
- }else if(kind==='Slime Climb'){
-  makePart('floor',[0,-.55,4],[0]);for(let i=0;i<7;i++)makePart('platform',[(i%2?3:-3),i*1.1,-5-i*5],i%2?.12:-.12);makePart('wall',[0,3,-19]);makePart('checkpoint',[0,8,-29]);makePart('goal',[0,9,-39]);
- }else if(kind==='Hex Run'){
-  makePart('floor',[0,-.55,0]);for(let z=0;z<5;z++)for(let x=-2;x<=2;x++)makePart('platform',[x*3,.1-z*.06,-8-z*5]);makePart('slime',[0,-1,-24]);makePart('goal',[0,1,-33]);
- }else if(kind==='Final'){
-  makePart('floor',[0,-.55,0]);for(let i=0;i<8;i++)makePart('platform',[Math.sin(i)*4,.15,-7-i*4],i*.25);makePart('spinner',[0,1.7,-19],.6);makePart('checkpoint',[0,.2,-27]);makePart('goal',[0,1,-38]);
- }else {makePart('floor',[0,-.55,0]);makePart('goal',[0,1,-30])}
-}
-function rememberStage(data){
- if(!data||!Array.isArray(data.parts))return;
- savedStages=savedStages.filter(x=>x.name!==data.name);savedStages.push(data);
- try{localStorage.setItem('fgr_library',JSON.stringify(savedStages))}catch{}
-}
-function makeRoundSet(){
- const q=['Sprint','Slime Climb','Hex Run',...savedStages.map(data=>({name:data.name,data}))];rounds=[];
- for(let i=0;i<3;i++){const pick=q[Math.floor(Math.random()*q.length)];rounds.push(typeof pick==='string'?{name:pick,final:false}:{name:pick.name,data:pick.data,final:false})}
- rounds.push({name:'Final',final:true});
- return rounds;
-}
-function startMatch(){
- mode='play';$('menu').style.display='none';$('editorPanel').style.display='none';$('hud').style.display='block';$('roundEnd').style.display='none';
- disposeActors();rounds=makeRoundSet();roundIndex=0;startRound();
-}
-function startRound(){
- finished=false;disposeActors();
- const r=rounds[roundIndex];
- if(r.data){clearParts();loadStage(r.data)}else builtInStage(r.name);
- player=createPlayer(false);player.body.position.set(0,2,10);player.group.position.set(0,2,10);
- for(let i=0;i<31;i++){let b=createPlayer(true,i);b.body.position.set((Math.random()-.5)*10,2,12+Math.random()*5);b.group.position.set(b.body.position.x,2,b.body.position.z);bots.push(b)}
- alive=[player,...bots];roundStart=performance.now();roundDuration=r.final?150:100;
- $('roundLabel').textContent=r.name;$('roundSub').textContent=`ROUND ${roundIndex+1} / 4${r.final?' ・ FINAL':''}`;$('playersLabel').textContent='残り 32 / 32';
- camera.position.set(0,7,18);camera.lookAt(0,1,0);
-}
-function endRound(won){
- if(finished)return;finished=true;$('roundEnd').style.display='flex';$('endTitle').textContent=won?'QUALIFIED!':'ELIMINATED';$('endText').textContent=won?(roundIndex===3?'ファイナルを突破！優勝！':`${roundIndex+1}ラウンド目を突破した！`):'今回はここまで。テストプレイなら何度でもやり直せるよ。';
- $('continueBtn').textContent=roundIndex===3?'もう一度プレイ':'次のラウンド';
-}
-function nextRound(){if(!finished)return;if(!player?.alive){startMatch();return}if(roundIndex>=3){startMatch();return}roundIndex++;startRound();$('roundEnd').style.display='none'}
-function removeActor(a){if(!a.alive)return;a.alive=false;world.removeBody(a.body);root.remove(a.group)}
-function respawn(a){a.body.position.set(a.checkpoint.x,a.checkpoint.y,a.checkpoint.z);a.body.velocity.set(0,0,0);a.body.angularVelocity.set(0,0,0);a.stun=0}
-function updateActor(a,dt,now){
- if(!a.alive)return;
- if(a.stun>0){a.stun-=dt;return}
- let wishX=0,wishZ=0;
- if(a===player){wishX=stick.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);wishZ=stick.y+(keys.KeyS?1:0)-(keys.KeyW?1:0)}
- else{
-  const p=a.body.position;let targetZ=-45;
-  let steer=Math.sin(now*.001+a.aiSeed)*.28;
-  wishX=steer+(Math.sin(now*.0007+a.aiSeed*2)*.2);
-  wishZ=-.9;
-  if(Math.random()<.008)wishX+=(Math.random()-.5)*1.2;
-  if(Math.random()<.012)a.body.velocity.y=Math.max(a.body.velocity.y,5.8);
-  if(Math.random()<.004)a.body.velocity.x+=(Math.random()-.5)*4;
- }
- const len=Math.hypot(wishX,wishZ);if(len>1){wishX/=len;wishZ/=len}
- const speed=a.dive>0?5.2:8.2;
- const vel=a.body.velocity;
- a.grounded=(a.body.position.y<1.25 && vel.y<.55);
- const accel=a.grounded?30:13;
- vel.x+=(wishX*speed-vel.x)*Math.min(1,accel*dt);
- vel.z+=(wishZ*speed-vel.z)*Math.min(1,accel*dt);
- if(a===player&&jumpQueued&&a.grounded){vel.y=8.8;a.grounded=false}
- if(a===player&&diveQueued){a.dive=.48;vel.y=Math.max(vel.y,1.3);vel.z-=3.2;vel.x+=wishX*2.2}
- if(a.dive>0)a.dive-=dt;
- if(a.grounded&&vel.y<0)vel.y=0;
- // Checkpoint and slime surfaces are functional editor parts.
- for(const o of objects){
-  const dx=Math.abs(a.body.position.x-o.pos[0]), dz=Math.abs(a.body.position.z-o.pos[2]);
-  if(o.type==='checkpoint' && dx<2.3 && dz<1.4 && a.body.position.y<2.2){
-   a.checkpoint={x:o.pos[0],y:2,z:o.pos[2]+1.5};
-  }
-  if(o.type==='slime' && dx<4.1 && dz<4.1 && a.body.position.y<o.pos[1]+1.1 && a.body.position.y>o.pos[1]-.2 && vel.y<1){
-   vel.y=8.2; a.stun=.08;
-  }
- }
- if(a.body.position.y< -12){if(a===player){endRound(false)}else removeActor(a)}
- const goal=objects.find(o=>o.type==='goal');
- const finishZ=goal?goal.pos[2]:-29;
- if(a.body.position.z<finishZ && Math.abs(a.body.position.x-(goal?goal.pos[0]:0))<(goal?goal.mesh.geometry.parameters.width/2+1:12)){
-  a.finished=true;if(a===player){endRound(true)}else removeActor(a);
- }
- a.group.position.set(a.body.position.x,a.body.position.y-.0,a.body.position.z);
- a.group.rotation.y=Math.atan2(vel.x,-vel.z);
-}
-function updateSpinner(t){for(const o of objects){if(o.type==='spinner'){o.mesh.rotation.y=o.rot+Math.sin(t*.001)*.9}}}
-function animate(){
- requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033),now=performance.now();
- if(mode==='play'&&!finished){
-  if(jumpQueued||diveQueued){/* consumed below */}
-  world.step(1/60,dt,3);
-  updateActor(player,dt,now);for(const b of bots)updateActor(b,dt,now);
-  jumpQueued=false;diveQueued=false;
-  const remaining=alive.filter(a=>a.alive).length;$('playersLabel').textContent=`残り ${remaining} / 32`;
-  const elapsed=(now-roundStart)/1000;$('timerLabel').textContent=`${Math.max(0,Math.floor(roundDuration-elapsed)/60).toString().padStart(2,'0')}:${Math.max(0,Math.floor(roundDuration-elapsed)%60).toString().padStart(2,'0')}`;
-  if(elapsed>roundDuration)endRound(player?.alive);
-  const p=player?.body.position;if(p){camera.position.lerp(new THREE.Vector3(p.x,p.y+6,p.z+11),.08);camera.lookAt(p.x,p.y+.8,p.z-5)}
-  updateSpinner(now);
- }else if(mode==='editor'){
-  updateSpinner(now);
-  if(selected){selected.mesh.material.emissive?.setHex(0x223344)}
- }
- renderer.render(scene,camera);
-}
-animate();
-function enterEditor(){mode='editor';$('menu').style.display='none';$('hud').style.display='none';$('roundEnd').style.display='none';$('editorPanel').style.display='flex';disposeActors();clearParts();makePart('floor',[0,-.55,0]);camera.position.set(15,13,20);camera.lookAt(0,0,-10)}
-function backMenu(){mode='menu';$('menu').style.display='flex';$('editorPanel').style.display='none';$('hud').style.display='none';$('roundEnd').style.display='none';disposeActors()}
-function testEditor(){const data=serialize();mode='play';$('editorPanel').style.display='none';$('hud').style.display='block';$('menu').style.display='none';disposeActors();rounds=[{name:'Custom',final:false},{name:'Custom',final:false},{name:'Custom',final:false},{name:'Custom',final:true}];roundIndex=0;clearParts();loadStage(data);player=createPlayer(false);player.body.position.set(0,2,10);bots=[];for(let i=0;i<31;i++){let b=createPlayer(true,i);b.body.position.set((Math.random()-.5)*8,2,12+Math.random()*4);bots.push(b)}alive=[player,...bots];roundStart=performance.now();roundDuration=180;$('roundLabel').textContent=data.name;$('roundSub').textContent='テストプレイ';camera.position.set(0,7,18);camera.lookAt(0,1,0)}
-const toolNames=Object.keys(partDefs);for(const type of toolNames){const b=document.createElement('button');b.textContent=partDefs[type].label;b.onclick=()=>{editorTool=type;document.querySelectorAll('#tools button').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('tools').append(b)}$('tools').firstChild?.classList.add('active');
-function pointerToGround(ev){const rect=canvas.getBoundingClientRect(),mouse=new THREE.Vector2((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);const hit=new THREE.Vector3();ray.ray.intersectPlane(plane,hit);return hit}
-canvas.addEventListener('pointerdown',e=>{
- if(mode!=='editor')return;const pt=pointerToGround(e);if(!pt)return;
- if(selected&&e.shiftKey){selected.pos=[pt.x,selected.pos[1],pt.z];selected.mesh.position.set(...selected.pos);selected.body.position.copy(v3(selected.pos));return}
- const hit=new THREE.Raycaster();const rect=canvas.getBoundingClientRect();hit.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),camera);
- const found=hit.intersectObjects(objects.map(o=>o.mesh))[0];
- if(found){selected=objects.find(o=>o.mesh===found.object);$('editorHint').textContent=`選択中：${partDefs[selected.type].label}（Shift+タップで移動）`;return}
- const y=editorTool==='floor'?-0.55:editorTool==='goal'?1.5:.3;selected=makePart(editorTool,[Math.round(pt.x/1)*1,y,Math.round(pt.z/1)*1]);$('editorHint').textContent=`配置：${partDefs[editorTool].label}`;
-});
-$('deleteBtn').onclick=()=>{if(!selected)return;root.remove(selected.mesh);world.removeBody(selected.body);objects=objects.filter(o=>o!==selected);selected=null};
-$('rotateBtn').onclick=()=>{if(!selected)return;selected.rot+=Math.PI/2;selected.mesh.rotation.y=selected.rot;selected.body.quaternion.setFromEuler(0,selected.rot,0)};
-$('clearBtn').onclick=()=>{clearParts();makePart('floor',[0,-.55,0])};
-$('sampleBtn').onclick=()=>{clearParts();builtInStage('Sprint');toast('サンプルを配置したよ')};
-$('exportBtn').onclick=exportStage;$('importBtn').onclick=()=>$('fileInput').click();
-$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());loadStage(data);rememberStage(data);toast('ステージを読み込んだよ（プレイにも追加）')}catch(err){toast(err.message)}e.target.value=''};
-$('testBtn').onclick=testEditor;$('backMenuBtn').onclick=backMenu;
-$('playBtn').onclick=startMatch;$('editBtn').onclick=enterEditor;$('continueBtn').onclick=nextRound;$('endMenuBtn').onclick=backMenu;
-$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true});$('diveBtn').addEventListener('pointerdown',e=>{e.preventDefault();diveQueued=true});
-$('stickArea').addEventListener('pointerdown',e=>{$('stickArea').setPointerCapture(e.pointerId);moveStick(e)});
-$('stickArea').addEventListener('pointermove',e=>{if(e.buttons||e.pressure)moveStick(e)});
-function moveStick(e){const r=$('stickArea').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));stick.x=dx*k/max;stick.y=dy*k/max;$('stick').style.transform=`translate(${dx*k}px,${dy*k}px)`}
-function resetStick(){stick={x:0,y:0};$('stick').style.transform='translate(0,0)'}
-$('stickArea').addEventListener('pointerup',resetStick);$('stickArea').addEventListener('pointercancel',resetStick);
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')jumpQueued=true;if(e.code==='ShiftLeft'||e.code==='ShiftRight')diveQueued=true});
-addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body></html>
+    <div class="grid">
+      <section class="card">
+        <h2><span class="badge">1</span> 元ファイル</h2>
+        <div id="origDrop" class="dropzone">
+          <div>ここに元ファイルをドロップ<br>またはクリックして選択</div>
+          <input id="origInput" type="file" />
+        </div>
+        <div id="origInfo" class="file-info empty">未選択</div>
+      </section>
+
+      <section class="card">
+        <h2><span class="badge">2</span> 差分ファイル（AIPATCH）</h2>
+        <div id="patchDrop" class="dropzone">
+          <div>ここに差分ファイル（.txt / .patch 等）をドロップ<br>またはクリックして選択</div>
+          <input id="patchInput" type="file" accept=".txt,.patch,.diff,.md,text/plain,*/*" />
+        </div>
+        <div id="patchInfo" class="file-info empty">未選択（下の欄へ直接貼り付けも可）</div>
+        <textarea id="patchText" placeholder="差分ファイルを読み込むとここに表示されます。AIの出力を直接ペーストしても実行できます。"></textarea>
+      </section>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <label class="checkbox-label">
+          <input id="fuzzyIndent" type="checkbox" checked />
+          インデント（行頭空白）のズレを自動補正して一致させる
+        </label>
+        <div class="btn-group">
+          <button id="applyBtn" class="btn-primary" disabled>差分を適用してダウンロード</button>
+          <button id="forceDownloadBtn" class="btn-warn hidden">成功分のみダウンロード</button>
+          <button id="copyErrorBtn" class="btn-secondary hidden">失敗内容をAI報告用にコピー</button>
+        </div>
+      </div>
+
+      <div id="resultArea" class="hidden">
+        <div id="summary" class="summary"></div>
+        <div id="logList" class="log-list"></div>
+        <details>
+          <summary>適用後のコードを確認する</summary>
+          <textarea id="previewOutput" readonly style="min-height: 220px;"></textarea>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">コピーしました</div>
+
+  <script>
+    const state = {
+      originalName: "",
+      originalMime: "text/plain;charset=utf-8",
+      originalText: "",
+      hasOriginal: false,
+      lastResultText: "",
+      lastErrorReport: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const origDrop = $("origDrop");
+    const origInput = $("origInput");
+    const origInfo = $("origInfo");
+    const patchDrop = $("patchDrop");
+    const patchInput = $("patchInput");
+    const patchInfo = $("patchInfo");
+    const patchText = $("patchText");
+    const fuzzyIndent = $("fuzzyIndent");
+    const applyBtn = $("applyBtn");
+    const forceDownloadBtn = $("forceDownloadBtn");
+    const copyErrorBtn = $("copyErrorBtn");
+    const copySpecBtn = $("copySpecBtn");
+    const resultArea = $("resultArea");
+    const summaryEl = $("summary");
+    const logList = $("logList");
+    const previewOutput = $("previewOutput");
+    const toastEl = $("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateButtonState() {
+      applyBtn.disabled = !(state.hasOriginal && patchText.value.trim().length > 0);
+    }
+
+    function bindDropzone(zone, input, onFile) {
+      zone.addEventListener("click", () => input.click());
+      input.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) onFile(e.target.files[0]);
+      });
+      zone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zone.classList.add("dragover");
+      });
+      zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+      });
+    }
+
+    bindDropzone(origDrop, origInput, (file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.originalName = file.name;
+        state.originalMime = file.type || "text/plain;charset=utf-8";
+        state.originalText = String(reader.result);
+        state.hasOriginal = true;
+        const lines = state.originalText.split(/\r\n|\r|\n/).length;
+        const kb = (file.size / 1024).toFixed(1);
+        origInfo.textContent = `${file.name} (${kb} KB / ${lines} 行)`;
+        origInfo.classList.remove("empty");
+        updateButtonState();
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    bindDropzone(patchDrop, patchInput, (file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        patchText.value = String(reader.result);
+        const kb = (file.size / 1024).toFixed(1);
+        patchInfo.textContent = `${file.name} (${kb} KB) を読み込みました`;
+        patchInfo.classList.remove("empty");
+        updateButtonState();
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    patchText.addEventListener("input", updateButtonState);
+
+    function parsePatches(rawText) {
+      const clean = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const lines = clean.split("\n");
+      const patches = [];
+      const parseErrors = [];
+
+      let mode = "OUTSIDE";
+      let current = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const lineNo = i + 1;
+
+        if (mode === "OUTSIDE") {
+          const m = line.match(/^<<<PATCH:(REPLACE|INSERT_AFTER|INSERT_BEFORE|DELETE)>>>\s*$/);
+          if (m) {
+            current = {
+              id: patches.length + 1,
+              type: m[1],
+              targetLines: [],
+              contentLines: [],
+              startLine: lineNo
+            };
+            mode = "EXPECT_TARGET";
+          }
+        } else if (mode === "EXPECT_TARGET") {
+          if (/^<<<TARGET>>>\s*$/.test(line)) {
+            mode = "TARGET";
+          } else if (line.trim() === "") {
+            continue;
+          } else {
+            parseErrors.push(`行 ${lineNo}: <<<TARGET>>> が見つかりません（パッチ #${current.id}）`);
+            current = null;
+            mode = "OUTSIDE";
+          }
+        } else if (mode === "TARGET") {
+          if (/^<<<CONTENT>>>\s*$/.test(line)) {
+            mode = "CONTENT";
+          } else if (/^<<<END>>>\s*$/.test(line)) {
+            if (current.type === "DELETE") {
+              patches.push(current);
+            } else {
+              parseErrors.push(`行 ${lineNo}: パッチ #${current.id} (${current.type}) に <<<CONTENT>>> がありません`);
+            }
+            current = null;
+            mode = "OUTSIDE";
+          } else {
+            current.targetLines.push(line);
+          }
+        } else if (mode === "CONTENT") {
+          if (/^<<<END>>>\s*$/.test(line)) {
+            patches.push(current);
+            current = null;
+            mode = "OUTSIDE";
+          } else {
+            current.contentLines.push(line);
+          }
+        }
+      }
+
+      if (mode !== "OUTSIDE" && current) {
+        parseErrors.push(`パッチ #${current.id} (${current.type}) が <<<END>>> で閉じられていません`);
+      }
+
+      return { patches, parseErrors };
+    }
+
+    function findAllExact(text, target) {
+      const indices = [];
+      let pos = 0;
+      while (true) {
+        const idx = text.indexOf(target, pos);
+        if (idx === -1) break;
+        indices.push(idx);
+        pos = idx + target.length;
+      }
+      return indices;
+    }
+
+    function findAllTrimmedLines(srcLines, tgtLines) {
+      const matches = [];
+      const n = tgtLines.length;
+      if (n === 0) return matches;
+      const trimmedTgt = tgtLines.map((l) => l.trim());
+      for (let i = 0; i <= srcLines.length - n; i++) {
+        let ok = true;
+        for (let j = 0; j < n; j++) {
+          if (srcLines[i + j].trim() !== trimmedTgt[j]) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) matches.push(i);
+      }
+      return matches;
+    }
+
+    function applySinglePatch(text, patch, allowFuzzy) {
+      const target = patch.targetLines.join("\n");
+      const content = patch.contentLines.join("\n");
+
+      if (target.length === 0) {
+        return { ok: false, text, message: "TARGETが空です" };
+      }
+
+      // 1. 完全一致で検索
+      const exactMatches = findAllExact(text, target);
+      if (exactMatches.length === 1) {
+        const idx = exactMatches[0];
+        const end = idx + target.length;
+        const beforeIsBoundary = idx === 0 || text[idx - 1] === "\n";
+        const afterIsBoundary = end === text.length || text[end] === "\n";
+        let nextText = text;
+
+        if (patch.type === "REPLACE") {
+          nextText = text.slice(0, idx) + content + text.slice(end);
+        } else if (patch.type === "INSERT_AFTER") {
+          const insertStr = afterIsBoundary ? "\n" + content : content;
+          nextText = text.slice(0, end) + insertStr + text.slice(end);
+        } else if (patch.type === "INSERT_BEFORE") {
+          const insertStr = beforeIsBoundary ? content + "\n" : content;
+          nextText = text.slice(0, idx) + insertStr + text.slice(idx);
+        } else if (patch.type === "DELETE") {
+          if (beforeIsBoundary && text[end] === "\n") {
+            nextText = text.slice(0, idx) + text.slice(end + 1);
+          } else if (idx > 0 && text[idx - 1] === "\n" && end === text.length) {
+            nextText = text.slice(0, idx - 1);
+          } else {
+            nextText = text.slice(0, idx) + text.slice(end);
+          }
+        }
+        return { ok: true, mode: "exact", text: nextText, message: "完全一致で適用" };
+      }
+
+      if (exactMatches.length > 1) {
+        return {
+          ok: false,
+          text,
+          message: `元ファイル内に同じ箇所が ${exactMatches.length} 箇所あります。TARGETの前後行を増やして一意にしてください`
+        };
+      }
+
+      // 2. インデント補正（行単位トリム一致）で再検索
+      if (allowFuzzy) {
+        const srcLines = text.split("\n");
+        const fuzzyMatches = findAllTrimmedLines(srcLines, patch.targetLines);
+        if (fuzzyMatches.length === 1) {
+          const start = fuzzyMatches[0];
+          const len = patch.targetLines.length;
+          if (patch.type === "REPLACE") {
+            srcLines.splice(start, len, ...patch.contentLines);
+          } else if (patch.type === "INSERT_AFTER") {
+            srcLines.splice(start + len, 0, ...patch.contentLines);
+          } else if (patch.type === "INSERT_BEFORE") {
+            srcLines.splice(start, 0, ...patch.contentLines);
+          } else if (patch.type === "DELETE") {
+            srcLines.splice(start, len);
+          }
+          return {
+            ok: true,
+            mode: "fuzzy",
+            text: srcLines.join("\n"),
+            message: "インデント補正一致で適用"
+          };
+        }
+        if (fuzzyMatches.length > 1) {
+          return {
+            ok: false,
+            text,
+            message: `インデント補正検索で ${fuzzyMatches.length} 箇所に一致しました。TARGETの前後行を増やしてください`
+          };
+        }
+      }
+
+      return { ok: false, text, message: "元ファイル内にTARGETと一致する箇所が見つかりませんでした" };
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    applyBtn.addEventListener("click", () => {
+      const useCRLF = /\r\n/.test(state.originalText);
+      let working = state.originalText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const { patches, parseErrors } = parsePatches(patchText.value);
+
+      resultArea.classList.remove("hidden");
+      logList.innerHTML = "";
+      forceDownloadBtn.classList.add("hidden");
+      copyErrorBtn.classList.add("hidden");
+
+      if (patches.length === 0 && parseErrors.length === 0) {
+        summaryEl.className = "summary err";
+        summaryEl.textContent = "有効なパッチブロック（<<<PATCH:...>>>）が見つかりませんでした。";
+        return;
+      }
+
+      let okCount = 0;
+      let errCount = parseErrors.length;
+      const failedReports = [];
+
+      for (const pe of parseErrors) {
+        const div = document.createElement("div");
+        div.className = "log-item err";
+        div.innerHTML = `<div class="log-head"><span>構文エラー</span><span>失敗</span></div><div class="log-snippet">${escapeHtml(pe)}</div>`;
+        logList.appendChild(div);
+        failedReports.push(`- 構文エラー: ${pe}`);
+      }
+
+      for (const patch of patches) {
+        const res = applySinglePatch(working, patch, fuzzyIndent.checked);
+        const previewHead = patch.targetLines.slice(0, 2).join("\n");
+        const div = document.createElement("div");
+
+        if (res.ok) {
+          working = res.text;
+          okCount++;
+          div.className = res.mode === "fuzzy" ? "log-item warn" : "log-item ok";
+          div.innerHTML = `
+            <div class="log-head">
+              <span>#${patch.id} [${patch.type}]</span>
+              <span>✅ ${escapeHtml(res.message)}</span>
+            </div>
+            <div class="log-snippet">${escapeHtml(previewHead)}</div>
+          `;
+        } else {
+          errCount++;
+          div.className = "log-item err";
+          div.innerHTML = `
+            <div class="log-head">
+              <span>#${patch.id} [${patch.type}]</span>
+              <span>❌ ${escapeHtml(res.message)}</span>
+            </div>
+            <div class="log-snippet">${escapeHtml(previewHead)}</div>
+          `;
+          failedReports.push(
+            `パッチ #${patch.id} (${patch.type}) が失敗: ${res.message}\n失敗したTARGET:\n${patch.targetLines.join("\n")}`
+          );
+        }
+        logList.appendChild(div);
+      }
+
+      const finalOutput = useCRLF ? working.replace(/\n/g, "\r\n") : working;
+      state.lastResultText = finalOutput;
+      previewOutput.value = finalOutput;
+
+      if (errCount === 0) {
+        summaryEl.className = "summary ok";
+        summaryEl.textContent = `全 ${okCount} 件の差分を適用しました。「${state.originalName}」をダウンロードします。`;
+        triggerDownload(finalOutput, state.originalName, state.originalMime);
+      } else {
+        summaryEl.className = "summary err";
+        summaryEl.textContent = `成功 ${okCount} 件 / 失敗 ${errCount} 件 — 破損防止のため自動ダウンロードを停止しました。`;
+        if (okCount > 0) forceDownloadBtn.classList.remove("hidden");
+        state.lastErrorReport =
+          "以下のパッチが適用できませんでした。元ファイルの内容に合わせて該当パッチのみAIPATCH v1形式で修正してください。\n\n" +
+          failedReports.join("\n\n");
+        copyErrorBtn.classList.remove("hidden");
+      }
+    });
+
+    forceDownloadBtn.addEventListener("click", () => {
+      if (state.lastResultText) {
+        triggerDownload(state.lastResultText, state.originalName, state.originalMime);
+      }
+    });
+
+    copyErrorBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(state.lastErrorReport);
+      showToast("失敗内容をコピーしました");
+    });
+
+    copySpecBtn.addEventListener("click", async () => {
+      const promptText = [
+        "元ファイルの全文は出力せず、以下のAIPATCH v1形式の差分テキスト（コードブロックまたは.txtファイル）のみを出力してください。",
+        "",
+        "【コマンド一覧】",
+        "1. 置換: <<<PATCH:REPLACE>>> / <<<TARGET>>> / <<<CONTENT>>> / <<<END>>>",
+        "2. 後方追加: <<<PATCH:INSERT_AFTER>>> / <<<TARGET>>> / <<<CONTENT>>> / <<<END>>>",
+        "3. 前方追加: <<<PATCH:INSERT_BEFORE>>> / <<<TARGET>>> / <<<CONTENT>>> / <<<END>>>",
+        "4. 削除: <<<PATCH:DELETE>>> / <<<TARGET>>> / <<<END>>>",
+        "",
+        "【ルール】",
+        "- タグは必ず行頭に書くこと。文字のエスケープは不要。",
+        "- TARGETは元ファイル内で1箇所だけに一意に特定できる行を正確に抜き出すこと（前後2〜3行含めて可）。",
+        "- 変更指示に関係ない部分は絶対に書き換えないこと。"
+      ].join("\n");
+      await navigator.clipboard.writeText(promptText);
+      showToast("AI指示用プロンプトをコピーしました");
+    });
+  </script>
+</body>
+</html>
