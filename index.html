@@ -651,7 +651,7 @@
         summaryEl.textContent = `成功 ${okCount} 件 / 失敗 ${errCount} 件 — 破損防止のため自動ダウンロードを停止しました。`;
         if (okCount > 0) forceDownloadBtn.classList.remove("hidden");
         state.lastErrorReport = [
-          "The following patches failed to apply. Fix ONLY these failed patches in AIPATCH v1 format to match the original file:",
+          "The following patches failed to apply. Fix ONLY these failed patches in AIPATCH v1 format and output them strictly as a .txt file (not in a code block):",
           ...failedReports
         ].join("\n");
         copyErrorBtn.classList.remove("hidden");
@@ -671,13 +671,14 @@
 
     copySpecBtn.addEventListener("click", async () => {
       const promptText = [
-        "Do NOT output the full file. Output ONLY the changes in AIPATCH v1 format (as a plain text code block or .txt file).",
+        "Do NOT output the full file. Output ONLY the changes in AIPATCH v1 format as a .txt file. Do NOT output the patch in a code block, document, or plain chat text.",
         "Commands:",
         "1. REPLACE: Replaces TARGET with CONTENT.",
         "2. INSERT_AFTER: Inserts CONTENT immediately after TARGET.",
         "3. INSERT_BEFORE: Inserts CONTENT immediately before TARGET.",
         "4. DELETE: Deletes TARGET (omit <<<CONTENT>>>).",
         "Rules:",
+        "- Output the result strictly as a .txt file only, never inside a code block.",
         "- Put every tag (<<<PATCH:...>>>, <<<TARGET>>>, <<<CONTENT>>>, <<<END>>>) at the start of a line.",
         "- Do NOT escape characters (write raw code directly without extra backslashes).",
         "- TARGET must match exactly one unique location in the original file (include 2-3 surrounding lines if needed).",
