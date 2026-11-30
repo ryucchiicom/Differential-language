@@ -1,55 +1,18 @@
 <!DOCTYPE html>
 <!--
-================================================================================
-AI用 差分パッチ言語（AIPATCH v1）仕様書
-================================================================================
-このHTMLファイルを渡されたAIへ：
-ユーザーから元ファイル（HTML/JS/CSS等）の修正を依頼された場合、元ファイル全体は
-出力せず、以下の「AIPATCH v1」形式の差分テキスト（または .txt ファイル）のみを
-生成してください。
-
-【使える4つのコマンド】
-1. 置換 (REPLACE)        : TARGET部分をCONTENTに置き換える
-2. 後方追加 (INSERT_AFTER) : TARGET部分の直後にCONTENTを挿入する
-3. 前方追加 (INSERT_BEFORE): TARGET部分の直前にCONTENTを挿入する
-4. 削除 (DELETE)         : TARGET部分を削除する（CONTENTは不要）
-
-【厳守ルール】
-- タグ（<<<PATCH:...>>> など）は必ず行頭に書くこと。
-- 文字列のエスケープ（\" や \n など）は一切不要。コードをそのまま書くこと。
-- TARGETには、元ファイル内で「1箇所だけに一意に特定できる」行をそのまま抜き出すこと
-  （短い1行だと重複しやすいため、必要に応じて前後2〜3行を含めること）。
-- パッチは上から順番に適用される。
-
-【記述例】
-<<<PATCH:REPLACE>>>
-<<<TARGET>>>
-  <button id="modeBtn">練習</button>
-<<<CONTENT>>>
-  <button id="modeBtn">タイルの落下なし</button>
-<<<END>>>
-
-<<<PATCH:INSERT_AFTER>>>
-<<<TARGET>>>
-  <div id="menu">
-<<<CONTENT>>>
-    <button id="onlineBtn">オンライン対戦</button>
-<<<END>>>
-
-<<<PATCH:INSERT_BEFORE>>>
-<<<TARGET>>>
-</body>
-<<<CONTENT>>>
-<script type="module">
-  // 追加コード
-</script>
-<<<END>>>
-
-<<<PATCH:DELETE>>>
-<<<TARGET>>>
-  console.log("不要なデバッグ出力");
-<<<END>>>
-================================================================================
+AIPATCH v1 Specification (English, no double newlines):
+Do not output the full file. Output ONLY the diff in AIPATCH v1 format (as a code block or .txt file).
+Commands:
+1. REPLACE: replaces TARGET with CONTENT.
+2. INSERT_AFTER: inserts CONTENT immediately after TARGET.
+3. INSERT_BEFORE: inserts CONTENT immediately before TARGET.
+4. DELETE: removes TARGET (no CONTENT block).
+Rules:
+- Put every tag (<<<PATCH:...>>>, <<<TARGET>>>, <<<CONTENT>>>, <<<END>>>) at the start of a line.
+- Do not escape characters or wrap in JSON; write raw code directly.
+- TARGET must match a unique location in the original file (include 2-3 surrounding lines if needed).
+- Do not modify anything unrelated to the user's request.
+- Patches are applied sequentially from top to bottom.
 -->
 <html lang="ja">
 <head>
@@ -256,20 +219,6 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
       font-size: 0.88rem;
     }
     .hidden { display: none; }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0ea5e9;
-      color: #082f49;
-      font-weight: 700;
-      padding: 10px 16px;
-      border-radius: 8px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-    }
-    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -327,8 +276,6 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
     </div>
   </div>
 
-  <div id="toast" class="toast">コピーしました</div>
-
   <script>
     const state = {
       originalName: "",
@@ -356,12 +303,20 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
     const summaryEl = $("summary");
     const logList = $("logList");
     const previewOutput = $("previewOutput");
-    const toastEl = $("toast");
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      setTimeout(() => toastEl.classList.remove("show"), 2000);
+    const buttonTimers = new WeakMap();
+    function flashCopied(btn) {
+      if (!btn.dataset.origText) {
+        btn.dataset.origText = btn.textContent;
+      }
+      const prevTimer = buttonTimers.get(btn);
+      if (prevTimer) clearTimeout(prevTimer);
+      btn.textContent = "コピーしました";
+      const timer = setTimeout(() => {
+        btn.textContent = btn.dataset.origText;
+        buttonTimers.delete(btn);
+      }, 500);
+      buttonTimers.set(btn, timer);
     }
 
     function escapeHtml(str) {
@@ -528,7 +483,6 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
         return { ok: false, text, message: "TARGETが空です" };
       }
 
-      // 1. 完全一致で検索
       const exactMatches = findAllExact(text, target);
       if (exactMatches.length === 1) {
         const idx = exactMatches[0];
@@ -565,7 +519,6 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
         };
       }
 
-      // 2. インデント補正（行単位トリム一致）で再検索
       if (allowFuzzy) {
         const srcLines = text.split("\n");
         const fuzzyMatches = findAllTrimmedLines(srcLines, patch.targetLines);
@@ -637,7 +590,7 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
         div.className = "log-item err";
         div.innerHTML = `<div class="log-head"><span>構文エラー</span><span>失敗</span></div><div class="log-snippet">${escapeHtml(pe)}</div>`;
         logList.appendChild(div);
-        failedReports.push(`- 構文エラー: ${pe}`);
+        failedReports.push(`- Syntax error: ${pe}`);
       }
 
       for (const patch of patches) {
@@ -667,7 +620,7 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
             <div class="log-snippet">${escapeHtml(previewHead)}</div>
           `;
           failedReports.push(
-            `パッチ #${patch.id} (${patch.type}) が失敗: ${res.message}\n失敗したTARGET:\n${patch.targetLines.join("\n")}`
+            `Patch #${patch.id} (${patch.type}) failed: ${res.message}\nFailed TARGET:\n${patch.targetLines.join("\n")}`
           );
         }
         logList.appendChild(div);
@@ -685,9 +638,10 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
         summaryEl.className = "summary err";
         summaryEl.textContent = `成功 ${okCount} 件 / 失敗 ${errCount} 件 — 破損防止のため自動ダウンロードを停止しました。`;
         if (okCount > 0) forceDownloadBtn.classList.remove("hidden");
-        state.lastErrorReport =
-          "以下のパッチが適用できませんでした。元ファイルの内容に合わせて該当パッチのみAIPATCH v1形式で修正してください。\n\n" +
-          failedReports.join("\n\n");
+        state.lastErrorReport = [
+          "The following AIPATCH v1 patches failed to apply. Fix ONLY these failed patches to match the original file exactly, and output them in AIPATCH v1 format:",
+          ...failedReports
+        ].join("\n");
         copyErrorBtn.classList.remove("hidden");
       }
     });
@@ -700,26 +654,49 @@ AI用 差分パッチ言語（AIPATCH v1）仕様書
 
     copyErrorBtn.addEventListener("click", async () => {
       await navigator.clipboard.writeText(state.lastErrorReport);
-      showToast("失敗内容をコピーしました");
+      flashCopied(copyErrorBtn);
     });
 
     copySpecBtn.addEventListener("click", async () => {
       const promptText = [
-        "元ファイルの全文は出力せず、以下のAIPATCH v1形式の差分テキスト（コードブロックまたは.txtファイル）のみを出力してください。",
-        "",
-        "【コマンド一覧】",
-        "1. 置換: <<<PATCH:REPLACE>>> / <<<TARGET>>> / <<<CONTENT>>> / <<<END>>>",
-        "2. 後方追加: <<<PATCH:INSERT_AFTER>>> / <<<TARGET>>> / <<<CONTENT>>> / <<<END>>>",
-        "3. 前方追加: <<<PATCH:INSERT_BEFORE>>> / <<<TARGET>>> / <<<CONTENT>>> / <<<END>>>",
-        "4. 削除: <<<PATCH:DELETE>>> / <<<TARGET>>> / <<<END>>>",
-        "",
-        "【ルール】",
-        "- タグは必ず行頭に書くこと。文字のエスケープは不要。",
-        "- TARGETは元ファイル内で1箇所だけに一意に特定できる行を正確に抜き出すこと（前後2〜3行含めて可）。",
-        "- 変更指示に関係ない部分は絶対に書き換えないこと。"
+        "Do not output the full file. Output ONLY the diff in AIPATCH v1 format (as a plain text block or .txt file).",
+        "Supported commands:",
+        "1. REPLACE: replaces TARGET with CONTENT.",
+        "2. INSERT_AFTER: inserts CONTENT immediately after TARGET.",
+        "3. INSERT_BEFORE: inserts CONTENT immediately before TARGET.",
+        "4. DELETE: removes TARGET (no <<<CONTENT>>> section).",
+        "Strict rules:",
+        "- Every tag (<<<PATCH:...>>>, <<<TARGET>>>, <<<CONTENT>>>, <<<END>>>) must start at the beginning of a line.",
+        "- Do not escape characters or wrap in JSON; write raw code directly.",
+        "- TARGET must uniquely match exactly one location in the original file (include 2-3 surrounding lines if needed to make it unique).",
+        "- Patches are applied sequentially from top to bottom.",
+        "- Do not change anything unrelated to the requested edits.",
+        "Examples:",
+        "<<<PATCH:REPLACE>>>",
+        "<<<TARGET>>>",
+        "<button id=\"modeBtn\">Old</button>",
+        "<<<CONTENT>>>",
+        "<button id=\"modeBtn\">New</button>",
+        "<<<END>>>",
+        "<<<PATCH:INSERT_AFTER>>>",
+        "<<<TARGET>>>",
+        "<div id=\"menu\">",
+        "<<<CONTENT>>>",
+        "  <button id=\"onlineBtn\">Online</button>",
+        "<<<END>>>",
+        "<<<PATCH:INSERT_BEFORE>>>",
+        "<<<TARGET>>>",
+        "</body>",
+        "<<<CONTENT>>>",
+        "<script>console.log('init');</script>",
+        "<<<END>>>",
+        "<<<PATCH:DELETE>>>",
+        "<<<TARGET>>>",
+        "console.log('debug');",
+        "<<<END>>>"
       ].join("\n");
       await navigator.clipboard.writeText(promptText);
-      showToast("AI指示用プロンプトをコピーしました");
+      flashCopied(copySpecBtn);
     });
   </script>
 </body>
