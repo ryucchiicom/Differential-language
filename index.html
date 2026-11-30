@@ -455,6 +455,45 @@
     const logList = $("logList");
     const previewOutput = $("previewOutput");
 
+    // チェックボックス設定のローカルストレージ保存・復元
+    const STORAGE_KEYS = {
+      fuzzyIndent: "aipatch_fuzzyIndent",
+      copyOnDownload: "aipatch_copyOnDownload"
+    };
+
+    function loadCheckboxSettings() {
+      try {
+        const savedFuzzy = localStorage.getItem(STORAGE_KEYS.fuzzyIndent);
+        if (savedFuzzy !== null) {
+          fuzzyIndent.checked = savedFuzzy === "true";
+        }
+        const savedCopy = localStorage.getItem(STORAGE_KEYS.copyOnDownload);
+        if (savedCopy !== null) {
+          copyOnDownload.checked = savedCopy === "true";
+        }
+      } catch (err) {
+        // localStorageが利用できない環境ではデフォルト値を使用
+      }
+    }
+
+    fuzzyIndent.addEventListener("change", () => {
+      try {
+        localStorage.setItem(STORAGE_KEYS.fuzzyIndent, String(fuzzyIndent.checked));
+      } catch (err) {
+        // 保存失敗時は無視
+      }
+    });
+
+    copyOnDownload.addEventListener("change", () => {
+      try {
+        localStorage.setItem(STORAGE_KEYS.copyOnDownload, String(copyOnDownload.checked));
+      } catch (err) {
+        // 保存失敗時は無視
+      }
+    });
+
+    loadCheckboxSettings();
+
     /**
      * テキストのUTF-8バイト数からKB表記（小数第1位）を返す
      * @param {string} text 対象テキスト
@@ -524,6 +563,23 @@
         btn.textContent = btn.dataset.originalText;
         btn.classList.remove("btn-copied");
         btn._copyTimer = null;
+      }, 500);
+    }
+
+    /**
+     * ドロップゾーンのラベルを500ms間だけアクション通知表示へ切り替える
+     * @param {HTMLElement} labelEl ラベル要素
+     * @param {string} htmlText 表示するHTML
+     * @param {() => void} restoreFn 復帰時に呼ぶラベル更新関数
+     */
+    function flashDropLabel(labelEl, htmlText, restoreFn) {
+      if (labelEl._flashTimer) {
+        clearTimeout(labelEl._flashTimer);
+      }
+      labelEl.innerHTML = htmlText;
+      labelEl._flashTimer = setTimeout(() => {
+        labelEl._flashTimer = null;
+        restoreFn();
       }, 500);
     }
 
@@ -623,7 +679,7 @@
 
       input.addEventListener("change", (e) => {
         if (e.target.files && e.target.files[0]) {
-          onFile(e.target.files[0]);
+          onFile(e.target.files[0], "select");
           input.value = "";
         }
       });
@@ -641,7 +697,7 @@
         e.preventDefault();
         zone.classList.remove("dragover");
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          onFile(e.dataTransfer.files[0]);
+          onFile(e.dataTransfer.files[0], "drop");
         }
       });
     }
@@ -651,8 +707,11 @@
       origDrop,
       origInput,
       () => origText.value.length > 0,
-      clearOrig,
-      (file) => {
+      () => {
+        clearOrig();
+        flashDropLabel(origDropLabel, '<span class="hl-blue">クリア</span>しました', updateOrigDropLabel);
+      },
+      (file, source) => {
         const reader = new FileReader();
         reader.onload = () => {
           const text = String(reader.result);
@@ -665,6 +724,11 @@
           origInfo.classList.remove("empty");
           updateOrigDropLabel();
           updateApplyButtonState();
+          const msg =
+            source === "drop"
+              ? '<span class="hl-orange">ドロップ</span>されました'
+              : '<span class="hl-purple">選択</span>されました';
+          flashDropLabel(origDropLabel, msg, updateOrigDropLabel);
         };
         reader.readAsText(file, "UTF-8");
       }
@@ -675,8 +739,11 @@
       patchDrop,
       patchInput,
       () => patchText.value.length > 0,
-      clearPatch,
-      (file) => {
+      () => {
+        clearPatch();
+        flashDropLabel(patchDropLabel, '<span class="hl-blue">クリア</span>しました', updatePatchDropLabel);
+      },
+      (file, source) => {
         const reader = new FileReader();
         reader.onload = () => {
           const text = String(reader.result);
@@ -688,6 +755,11 @@
           patchInfo.classList.remove("empty");
           updatePatchDropLabel();
           updateApplyButtonState();
+          const msg =
+            source === "drop"
+              ? '<span class="hl-orange">ドロップ</span>されました'
+              : '<span class="hl-purple">選択</span>されました';
+          flashDropLabel(patchDropLabel, msg, updatePatchDropLabel);
         };
         reader.readAsText(file, "UTF-8");
       }
