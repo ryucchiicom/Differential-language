@@ -1,19 +1,4 @@
 <!DOCTYPE html>
-<!--
-AIPATCH v1 Specification (English, no double newlines):
-Do not output the full file. Output ONLY the diff in AIPATCH v1 format (as a code block or .txt file).
-Commands:
-1. REPLACE: replaces TARGET with CONTENT.
-2. INSERT_AFTER: inserts CONTENT immediately after TARGET.
-3. INSERT_BEFORE: inserts CONTENT immediately before TARGET.
-4. DELETE: removes TARGET (no CONTENT block).
-Rules:
-- Put every tag (<<<PATCH:...>>>, <<<TARGET>>>, <<<CONTENT>>>, <<<END>>>) at the start of a line.
-- Do not escape characters or wrap in JSON; write raw code directly.
-- TARGET must match a unique location in the original file (include 2-3 surrounding lines if needed).
-- Do not modify anything unrelated to the user's request.
-- Patches are applied sequentially from top to bottom.
--->
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -28,6 +13,7 @@ Rules:
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
+      --copied: #2563eb;
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
@@ -153,7 +139,7 @@ Rules:
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s, background 0.15s;
+      transition: opacity 0.15s, background 0.15s, color 0.15s;
     }
     button:disabled {
       opacity: 0.45;
@@ -172,6 +158,11 @@ Rules:
     .btn-warn {
       background: var(--warn);
       color: #1c1917;
+    }
+    .btn-copied,
+    .btn-copied:hover:not(:disabled) {
+      background: var(--copied);
+      color: #ffffff;
     }
     .log-list {
       display: flex;
@@ -304,19 +295,18 @@ Rules:
     const logList = $("logList");
     const previewOutput = $("previewOutput");
 
-    const buttonTimers = new WeakMap();
-    function flashCopied(btn) {
-      if (!btn.dataset.origText) {
-        btn.dataset.origText = btn.textContent;
+    function flashCopiedButton(btn) {
+      if (!btn.dataset.originalText) {
+        btn.dataset.originalText = btn.textContent;
       }
-      const prevTimer = buttonTimers.get(btn);
-      if (prevTimer) clearTimeout(prevTimer);
-      btn.textContent = "コピーしました";
-      const timer = setTimeout(() => {
-        btn.textContent = btn.dataset.origText;
-        buttonTimers.delete(btn);
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      btn.textContent = "コピーしました！";
+      btn.classList.add("btn-copied");
+      btn._copyTimer = setTimeout(() => {
+        btn.textContent = btn.dataset.originalText;
+        btn.classList.remove("btn-copied");
+        btn._copyTimer = null;
       }, 500);
-      buttonTimers.set(btn, timer);
     }
 
     function escapeHtml(str) {
@@ -409,7 +399,10 @@ Rules:
           } else if (line.trim() === "") {
             continue;
           } else {
-            parseErrors.push(`行 ${lineNo}: <<<TARGET>>> が見つかりません（パッチ #${current.id}）`);
+            parseErrors.push({
+              ja: `行 ${lineNo}: <<<TARGET>>> が見つかりません（パッチ #${current.id}）`,
+              en: `Line ${lineNo}: Missing <<<TARGET>>> for patch #${current.id}`
+            });
             current = null;
             mode = "OUTSIDE";
           }
@@ -420,7 +413,10 @@ Rules:
             if (current.type === "DELETE") {
               patches.push(current);
             } else {
-              parseErrors.push(`行 ${lineNo}: パッチ #${current.id} (${current.type}) に <<<CONTENT>>> がありません`);
+              parseErrors.push({
+                ja: `行 ${lineNo}: パッチ #${current.id} (${current.type}) に <<<CONTENT>>> がありません`,
+                en: `Line ${lineNo}: Missing <<<CONTENT>>> for patch #${current.id} (${current.type})`
+              });
             }
             current = null;
             mode = "OUTSIDE";
@@ -439,7 +435,10 @@ Rules:
       }
 
       if (mode !== "OUTSIDE" && current) {
-        parseErrors.push(`パッチ #${current.id} (${current.type}) が <<<END>>> で閉じられていません`);
+        parseErrors.push({
+          ja: `パッチ #${current.id} (${current.type}) が <<<END>>> で閉じられていません`,
+          en: `Patch #${current.id} (${current.type}) is not closed with <<<END>>>`
+        });
       }
 
       return { patches, parseErrors };
@@ -480,7 +479,12 @@ Rules:
       const content = patch.contentLines.join("\n");
 
       if (target.length === 0) {
-        return { ok: false, text, message: "TARGETが空です" };
+        return {
+          ok: false,
+          text,
+          message: "TARGETが空です",
+          enReason: "TARGET is empty"
+        };
       }
 
       const exactMatches = findAllExact(text, target);
@@ -515,7 +519,8 @@ Rules:
         return {
           ok: false,
           text,
-          message: `元ファイル内に同じ箇所が ${exactMatches.length} 箇所あります。TARGETの前後行を増やして一意にしてください`
+          message: `元ファイル内に同じ箇所が ${exactMatches.length} 箇所あります。TARGETの前後行を増やして一意にしてください`,
+          enReason: `Matched ${exactMatches.length} locations; include more surrounding lines in TARGET to make it unique`
         };
       }
 
@@ -545,12 +550,18 @@ Rules:
           return {
             ok: false,
             text,
-            message: `インデント補正検索で ${fuzzyMatches.length} 箇所に一致しました。TARGETの前後行を増やしてください`
+            message: `インデント補正検索で ${fuzzyMatches.length} 箇所に一致しました。TARGETの前後行を増やしてください`,
+            enReason: `Matched ${fuzzyMatches.length} locations (indent-insensitive); include more surrounding lines in TARGET`
           };
         }
       }
 
-      return { ok: false, text, message: "元ファイル内にTARGETと一致する箇所が見つかりませんでした" };
+      return {
+        ok: false,
+        text,
+        message: "元ファイル内にTARGETと一致する箇所が見つかりませんでした",
+        enReason: "TARGET not found in the original file"
+      };
     }
 
     function triggerDownload(content, filename, mime) {
@@ -588,9 +599,9 @@ Rules:
       for (const pe of parseErrors) {
         const div = document.createElement("div");
         div.className = "log-item err";
-        div.innerHTML = `<div class="log-head"><span>構文エラー</span><span>失敗</span></div><div class="log-snippet">${escapeHtml(pe)}</div>`;
+        div.innerHTML = `<div class="log-head"><span>構文エラー</span><span>失敗</span></div><div class="log-snippet">${escapeHtml(pe.ja)}</div>`;
         logList.appendChild(div);
-        failedReports.push(`- Syntax error: ${pe}`);
+        failedReports.push(`Syntax error: ${pe.en}`);
       }
 
       for (const patch of patches) {
@@ -619,8 +630,9 @@ Rules:
             </div>
             <div class="log-snippet">${escapeHtml(previewHead)}</div>
           `;
+          const compactTarget = patch.targetLines.filter((l) => l.trim() !== "").join("\n");
           failedReports.push(
-            `Patch #${patch.id} (${patch.type}) failed: ${res.message}\nFailed TARGET:\n${patch.targetLines.join("\n")}`
+            `Patch #${patch.id} (${patch.type}) failed: ${res.enReason}\nFailed TARGET:\n${compactTarget}`
           );
         }
         logList.appendChild(div);
@@ -639,7 +651,7 @@ Rules:
         summaryEl.textContent = `成功 ${okCount} 件 / 失敗 ${errCount} 件 — 破損防止のため自動ダウンロードを停止しました。`;
         if (okCount > 0) forceDownloadBtn.classList.remove("hidden");
         state.lastErrorReport = [
-          "The following AIPATCH v1 patches failed to apply. Fix ONLY these failed patches to match the original file exactly, and output them in AIPATCH v1 format:",
+          "The following patches failed to apply. Fix ONLY these failed patches in AIPATCH v1 format to match the original file:",
           ...failedReports
         ].join("\n");
         copyErrorBtn.classList.remove("hidden");
@@ -654,49 +666,49 @@ Rules:
 
     copyErrorBtn.addEventListener("click", async () => {
       await navigator.clipboard.writeText(state.lastErrorReport);
-      flashCopied(copyErrorBtn);
+      flashCopiedButton(copyErrorBtn);
     });
 
     copySpecBtn.addEventListener("click", async () => {
       const promptText = [
-        "Do not output the full file. Output ONLY the diff in AIPATCH v1 format (as a plain text block or .txt file).",
-        "Supported commands:",
-        "1. REPLACE: replaces TARGET with CONTENT.",
-        "2. INSERT_AFTER: inserts CONTENT immediately after TARGET.",
-        "3. INSERT_BEFORE: inserts CONTENT immediately before TARGET.",
-        "4. DELETE: removes TARGET (no <<<CONTENT>>> section).",
-        "Strict rules:",
-        "- Every tag (<<<PATCH:...>>>, <<<TARGET>>>, <<<CONTENT>>>, <<<END>>>) must start at the beginning of a line.",
-        "- Do not escape characters or wrap in JSON; write raw code directly.",
-        "- TARGET must uniquely match exactly one location in the original file (include 2-3 surrounding lines if needed to make it unique).",
+        "Do NOT output the full file. Output ONLY the changes in AIPATCH v1 format (as a plain text code block or .txt file).",
+        "Commands:",
+        "1. REPLACE: Replaces TARGET with CONTENT.",
+        "2. INSERT_AFTER: Inserts CONTENT immediately after TARGET.",
+        "3. INSERT_BEFORE: Inserts CONTENT immediately before TARGET.",
+        "4. DELETE: Deletes TARGET (omit <<<CONTENT>>>).",
+        "Rules:",
+        "- Put every tag (<<<PATCH:...>>>, <<<TARGET>>>, <<<CONTENT>>>, <<<END>>>) at the start of a line.",
+        "- Do NOT escape characters (write raw code directly without extra backslashes).",
+        "- TARGET must match exactly one unique location in the original file (include 2-3 surrounding lines if needed).",
         "- Patches are applied sequentially from top to bottom.",
-        "- Do not change anything unrelated to the requested edits.",
-        "Examples:",
+        "- Do NOT change anything unrelated to the requested edits.",
+        "Format examples:",
         "<<<PATCH:REPLACE>>>",
         "<<<TARGET>>>",
-        "<button id=\"modeBtn\">Old</button>",
+        "  <button id=\"modeBtn\">Old</button>",
         "<<<CONTENT>>>",
-        "<button id=\"modeBtn\">New</button>",
+        "  <button id=\"modeBtn\">New</button>",
         "<<<END>>>",
         "<<<PATCH:INSERT_AFTER>>>",
         "<<<TARGET>>>",
-        "<div id=\"menu\">",
+        "  <div id=\"menu\">",
         "<<<CONTENT>>>",
-        "  <button id=\"onlineBtn\">Online</button>",
+        "    <button id=\"onlineBtn\">Online</button>",
         "<<<END>>>",
         "<<<PATCH:INSERT_BEFORE>>>",
         "<<<TARGET>>>",
         "</body>",
         "<<<CONTENT>>>",
-        "<script>console.log('init');</script>",
+        "<script src=\"app.js\"></script>",
         "<<<END>>>",
         "<<<PATCH:DELETE>>>",
         "<<<TARGET>>>",
-        "console.log('debug');",
+        "  console.log(\"debug\");",
         "<<<END>>>"
       ].join("\n");
       await navigator.clipboard.writeText(promptText);
-      flashCopied(copySpecBtn);
+      flashCopiedButton(copySpecBtn);
     });
   </script>
 </body>
