@@ -233,7 +233,7 @@
       </section>
 
       <section class="card">
-        <h2><span class="badge">2</span> 差分ファイル（AIPATCH）</h2>
+        <h2><span class="badge">2</span> 差分ファイル（AIPATCH v2）</h2>
         <div id="patchDrop" class="dropzone">
           <div>ここに差分ファイル（.txt / .patch 等）をドロップ<br>またはクリックして選択</div>
           <input id="patchInput" type="file" accept=".txt,.patch,.diff,.md,text/plain,*/*" />
@@ -382,7 +382,7 @@
         const lineNo = i + 1;
 
         if (mode === "OUTSIDE") {
-          const m = line.match(/^<<<PATCH:(REPLACE|INSERT_AFTER|INSERT_BEFORE|DELETE)>>>\s*$/);
+          const m = line.match(/^\[AIPATCH:(REPLACE|INSERT_AFTER|INSERT_BEFORE|DELETE)\]\s*$/);
           if (m) {
             current = {
               id: patches.length + 1,
@@ -394,28 +394,28 @@
             mode = "EXPECT_TARGET";
           }
         } else if (mode === "EXPECT_TARGET") {
-          if (/^<<<TARGET>>>\s*$/.test(line)) {
+          if (/^\[AIPATCH:TARGET\]\s*$/.test(line)) {
             mode = "TARGET";
           } else if (line.trim() === "") {
             continue;
           } else {
             parseErrors.push({
-              ja: `行 ${lineNo}: <<<TARGET>>> が見つかりません（パッチ #${current.id}）`,
-              en: `Line ${lineNo}: Missing <<<TARGET>>> for patch #${current.id}`
+              ja: `行 ${lineNo}: [AIPATCH:TARGET] が見つかりません（パッチ #${current.id}）`,
+              en: `Line ${lineNo}: Missing [AIPATCH:TARGET] for patch #${current.id}`
             });
             current = null;
             mode = "OUTSIDE";
           }
         } else if (mode === "TARGET") {
-          if (/^<<<CONTENT>>>\s*$/.test(line)) {
+          if (/^\[AIPATCH:CONTENT\]\s*$/.test(line)) {
             mode = "CONTENT";
-          } else if (/^<<<END>>>\s*$/.test(line)) {
+          } else if (/^\[AIPATCH:END\]\s*$/.test(line)) {
             if (current.type === "DELETE") {
               patches.push(current);
             } else {
               parseErrors.push({
-                ja: `行 ${lineNo}: パッチ #${current.id} (${current.type}) に <<<CONTENT>>> がありません`,
-                en: `Line ${lineNo}: Missing <<<CONTENT>>> for patch #${current.id} (${current.type})`
+                ja: `行 ${lineNo}: パッチ #${current.id} (${current.type}) に [AIPATCH:CONTENT] がありません`,
+                en: `Line ${lineNo}: Missing [AIPATCH:CONTENT] for patch #${current.id} (${current.type})`
               });
             }
             current = null;
@@ -424,7 +424,7 @@
             current.targetLines.push(line);
           }
         } else if (mode === "CONTENT") {
-          if (/^<<<END>>>\s*$/.test(line)) {
+          if (/^\[AIPATCH:END\]\s*$/.test(line)) {
             patches.push(current);
             current = null;
             mode = "OUTSIDE";
@@ -436,8 +436,8 @@
 
       if (mode !== "OUTSIDE" && current) {
         parseErrors.push({
-          ja: `パッチ #${current.id} (${current.type}) が <<<END>>> で閉じられていません`,
-          en: `Patch #${current.id} (${current.type}) is not closed with <<<END>>>`
+          ja: `パッチ #${current.id} (${current.type}) が [AIPATCH:END] で閉じられていません`,
+          en: `Patch #${current.id} (${current.type}) is not closed with [AIPATCH:END]`
         });
       }
 
@@ -588,7 +588,7 @@
 
       if (patches.length === 0 && parseErrors.length === 0) {
         summaryEl.className = "summary err";
-        summaryEl.textContent = "有効なパッチブロック（<<<PATCH:...>>>）が見つかりませんでした。";
+        summaryEl.textContent = "有効なパッチブロック（[AIPATCH:...]）が見つかりませんでした。";
         return;
       }
 
@@ -651,7 +651,7 @@
         summaryEl.textContent = `成功 ${okCount} 件 / 失敗 ${errCount} 件 — 破損防止のため自動ダウンロードを停止しました。`;
         if (okCount > 0) forceDownloadBtn.classList.remove("hidden");
         state.lastErrorReport = [
-          "The following patches failed to apply. Fix ONLY these failed patches in AIPATCH v1 format and output them strictly as a .txt file (not in a code block):",
+          "The following patches failed to apply. Fix ONLY these failed patches in AIPATCH v2 format and output them strictly as a .txt file (not in a code block):",
           ...failedReports
         ].join("\n");
         copyErrorBtn.classList.remove("hidden");
@@ -671,42 +671,42 @@
 
     copySpecBtn.addEventListener("click", async () => {
       const promptText = [
-        "Do NOT output the full file. Output ONLY the changes in AIPATCH v1 format as a .txt file. Do NOT output the patch in a code block, document, or plain chat text.",
+        "Do NOT output the full file. Output ONLY the changes in AIPATCH v2 format as a .txt file. Do NOT output the patch in a code block, document, or plain chat text.",
         "Commands:",
         "1. REPLACE: Replaces TARGET with CONTENT.",
         "2. INSERT_AFTER: Inserts CONTENT immediately after TARGET.",
         "3. INSERT_BEFORE: Inserts CONTENT immediately before TARGET.",
-        "4. DELETE: Deletes TARGET (omit <<<CONTENT>>>).",
+        "4. DELETE: Deletes TARGET (omit [AIPATCH:CONTENT]).",
         "Rules:",
         "- Output the result strictly as a .txt file only, never inside a code block.",
-        "- Put every tag (<<<PATCH:...>>>, <<<TARGET>>>, <<<CONTENT>>>, <<<END>>>) at the start of a line.",
+        "- Put every tag ([AIPATCH:REPLACE], [AIPATCH:INSERT_AFTER], [AIPATCH:INSERT_BEFORE], [AIPATCH:DELETE], [AIPATCH:TARGET], [AIPATCH:CONTENT], [AIPATCH:END]) on its own line starting at column 1.",
         "- Do NOT escape characters (write raw code directly without extra backslashes).",
         "- TARGET must match exactly one unique location in the original file (include 2-3 surrounding lines if needed).",
         "- Patches are applied sequentially from top to bottom.",
         "- Do NOT change anything unrelated to the requested edits.",
         "Format examples:",
-        "<<<PATCH:REPLACE>>>",
-        "<<<TARGET>>>",
+        "[AIPATCH:REPLACE]",
+        "[AIPATCH:TARGET]",
         "  <button id=\"modeBtn\">Old</button>",
-        "<<<CONTENT>>>",
+        "[AIPATCH:CONTENT]",
         "  <button id=\"modeBtn\">New</button>",
-        "<<<END>>>",
-        "<<<PATCH:INSERT_AFTER>>>",
-        "<<<TARGET>>>",
+        "[AIPATCH:END]",
+        "[AIPATCH:INSERT_AFTER]",
+        "[AIPATCH:TARGET]",
         "  <div id=\"menu\">",
-        "<<<CONTENT>>>",
+        "[AIPATCH:CONTENT]",
         "    <button id=\"onlineBtn\">Online</button>",
-        "<<<END>>>",
-        "<<<PATCH:INSERT_BEFORE>>>",
-        "<<<TARGET>>>",
+        "[AIPATCH:END]",
+        "[AIPATCH:INSERT_BEFORE]",
+        "[AIPATCH:TARGET]",
         "</body>",
-        "<<<CONTENT>>>",
+        "[AIPATCH:CONTENT]",
         "<script src=\"app.js\"><\/script>",
-        "<<<END>>>",
-        "<<<PATCH:DELETE>>>",
-        "<<<TARGET>>>",
+        "[AIPATCH:END]",
+        "[AIPATCH:DELETE]",
+        "[AIPATCH:TARGET]",
         "  console.log(\"debug\");",
-        "<<<END>>>"
+        "[AIPATCH:END]"
       ].join("\n");
       await navigator.clipboard.writeText(promptText);
       flashCopiedButton(copySpecBtn);
