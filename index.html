@@ -406,6 +406,7 @@
         </div>
         <div class="btn-group">
           <button id="applyBtn" class="btn-primary" type="button" disabled>差分を適用してダウンロード</button>
+          <button id="useResultAsOrigBtn" class="btn-secondary hidden" type="button">生成結果を元ファイルに入れる</button>
           <button id="forceDownloadBtn" class="btn-warn hidden" type="button">成功分のみダウンロード</button>
           <button id="copyErrorBtn" class="btn-secondary hidden" type="button">失敗内容をAI報告用にコピー</button>
         </div>
@@ -447,6 +448,7 @@
     const fuzzyIndent = $("fuzzyIndent");
     const copyOnDownload = $("copyOnDownload");
     const applyBtn = $("applyBtn");
+    const useResultAsOrigBtn = $("useResultAsOrigBtn");
     const forceDownloadBtn = $("forceDownloadBtn");
     const copyErrorBtn = $("copyErrorBtn");
     const copySpecBtn = $("copySpecBtn");
@@ -1208,6 +1210,7 @@
 
         resultArea.classList.remove("hidden");
         logList.innerHTML = "";
+        useResultAsOrigBtn.classList.add("hidden");
         forceDownloadBtn.classList.add("hidden");
         copyErrorBtn.classList.add("hidden");
         state.lastErrorReport = "";
@@ -1309,6 +1312,7 @@
         state.lastResultText = finalOutput;
         state.lastRenamedFilename = renamedFilename;
         previewOutput.value = finalOutput;
+        useResultAsOrigBtn.classList.remove("hidden");
 
         const { filename, mime } = resolveDownloadMeta(finalOutput, renamedFilename);
 
@@ -1330,6 +1334,42 @@
         summaryEl.className = "summary err";
         summaryEl.textContent = `予期しないエラーが発生しました: ${err && err.message ? err.message : String(err)}`;
       }
+    });
+
+    // 生成結果を元ファイル欄へ反映（成功・失敗問わず利用可能）
+    useResultAsOrigBtn.addEventListener("click", () => {
+      const resultText = state.lastResultText;
+      const { filename, mime } = resolveDownloadMeta(resultText, state.lastRenamedFilename);
+      if (state.lastRenamedFilename) {
+        state.originalName = filename;
+        state.originalMime = mime;
+      }
+      origText.value = resultText;
+      origInput.value = "";
+      const kb = calcKb(resultText);
+      const lines = countLines(resultText);
+      if (state.originalName) {
+        origInfo.textContent = `${state.originalName} (${kb} KB / ${lines} 行)`;
+      } else {
+        origInfo.textContent = `直接入力 (${kb} KB / ${lines} 行)`;
+      }
+      origInfo.classList.remove("empty");
+      updateOrigDropLabel();
+      updateApplyButtonState();
+
+      if (!useResultAsOrigBtn.dataset.originalText) {
+        useResultAsOrigBtn.dataset.originalText = useResultAsOrigBtn.textContent;
+      }
+      if (useResultAsOrigBtn._flashTimer) {
+        clearTimeout(useResultAsOrigBtn._flashTimer);
+      }
+      useResultAsOrigBtn.textContent = "反映しました！";
+      useResultAsOrigBtn.classList.add("btn-copied");
+      useResultAsOrigBtn._flashTimer = setTimeout(() => {
+        useResultAsOrigBtn.textContent = useResultAsOrigBtn.dataset.originalText;
+        useResultAsOrigBtn.classList.remove("btn-copied");
+        useResultAsOrigBtn._flashTimer = null;
+      }, 500);
     });
 
     // 成功分のみダウンロード
