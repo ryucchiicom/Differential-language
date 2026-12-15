@@ -602,7 +602,23 @@
      * 適用ボタンの有効／無効状態を更新する
      */
     function updateApplyButtonState() {
-      applyBtn.disabled = !(origText.value.length > 0 && patchText.value.trim().length > 0);
+      const hasOrig = origText.value.length > 0;
+      const hasPatch = patchText.value.trim().length > 0;
+      if (hasOrig && !hasPatch) {
+        applyBtn.disabled = false;
+        const label = "元ファイルのコードをコピー";
+        applyBtn.dataset.originalText = label;
+        if (!applyBtn._copyTimer) {
+          applyBtn.textContent = label;
+        }
+      } else {
+        applyBtn.disabled = !(hasOrig && hasPatch);
+        const label = "差分を適用してダウンロード";
+        applyBtn.dataset.originalText = label;
+        if (!applyBtn._copyTimer) {
+          applyBtn.textContent = label;
+        }
+      }
     }
 
     /**
@@ -1200,8 +1216,15 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // 差分適用ボタンのクリック処理
-    applyBtn.addEventListener("click", () => {
+    // 差分適用ボタン（または元ファイルのみ入力時のコードコピー）のクリック処理
+    applyBtn.addEventListener("click", async () => {
+      if (origText.value.length > 0 && patchText.value.trim().length === 0) {
+        const ok = await copyToClipboard(origText.value);
+        if (ok) {
+          flashCopiedButton(applyBtn);
+        }
+        return;
+      }
       try {
         const sourceText = origText.value;
         const useCRLF = /\r\n/.test(sourceText);
@@ -1405,7 +1428,7 @@
         "- Do NOT escape characters (write raw code directly without extra backslashes).",
         "- Without :N, TARGET must match exactly 1 unique location in the original file (include 2-3 surrounding lines if needed).",
         "- For multi-target edits (changing multiple identical locations at once), append :N (e.g. <#PATCH:REPLACE:2#>) where N is the exact expected match count. The tool verifies the match count equals N before applying to all N locations.",
-        "- Use RENAME to set a concise filename written in the user's language that shows BOTH which code/project is being updated AND what this update did (e.g. for English: game_add_online_match.html, patcher_fix_copy_bug.html; for Japanese: ゲーム_オンライン対戦追加.html, パッチャー_コピー不具合修正.html). Do NOT use version numbers like _v2 or _v3. If there are multiple small edits, do NOT list them all; summarize them briefly into one short phrase or focus on the main change to keep the filename clean and short.",
+        "- Use RENAME to set a concise filename written in the user's language that shows BOTH which code/project is being updated AND the SINGLE biggest/most important change from this update (e.g. for English: game_add_online_match.html, patcher_fix_copy_bug.html; for Japanese: ゲーム_オンライン対戦追加.html, パッチャー_コピー不具合修正.html). Do NOT use version numbers like _v2 or _v3. Even if there are multiple changes, ALWAYS pick only the single biggest change for the filename and never list multiple edits.",
         "- Patches are applied sequentially from top to bottom.",
         "- Do NOT change anything unrelated to the requested edits.",
         "Format examples:",
